@@ -221,55 +221,151 @@
  </div>
 </div></section>
 
-<!-- 05 estatística -->
-<section class="sec band-white" id="estatistica" data-title="Estatística"><div class="wrap">
- <div class="sh rv"><span class="num">05</span><div><h2>Como os resultados se distribuem</h2><p>Montamos os boxplots com todas as molas e separando as nossas das do professor. A linha escura é a mediana, a caixa vai do 1º ao 3º quartil e cada ponto é uma mola.</p></div></div>
+<!-- 4.1 e 4.2 retas e seleção das variáveis -->
+<section class="sec band-white" id="selecao" data-title="Seleção das variáveis"><div class="wrap">
+ <div class="sh rv"><span class="num"></span><div><h2>Ponto de partida e seleção das variáveis</h2><p>A primeira tentativa foi a reta y = a·x + b (Tabela 1). Com a altura t sozinha, a reta não explica a rigidez. Com o índice de rigidez da etapa 1, t·h³/(n·Ltot³), calculado agora com a espessura nominal (R² de <span data-v="r2Ind"></span>, contra 0,945 com a espessura medida na etapa 1), ela funciona, mas os expoentes do índice foram impostos pelo grupo, não obtidos dos dados. Como a rigidez depende de várias variáveis ao mesmo tempo, o passo seguinte foi o modelo de potência com várias variáveis, que reduz o erro de validação de <span data-v="erroInd"></span> para <span data-v="erroK"></span> e tira os expoentes dos próprios dados.</p></div></div>
  <div class="cols wide">
-  <div class="card-box rv"><div class="seg" id="boxSeg"></div><svg class="chart" id="box" viewBox="0 0 600 520" role="img" aria-label="Boxplot"></svg></div>
-  <div class="card-box scroll rv alt"><table id="statT"></table><p class="note">IC 95% da média pela distribuição t de Student. CV é o desvio dividido pela média: quanto maior, mais as molas diferem entre si.</p></div>
+  <div class="card-box scroll rv">
+   <h3>Tabela 1: modelos de reta (<span data-v="nMolas"></span> molas)</h3>
+   <table class="mtab" id="retaT"></table>
+   <h3 class="mt">Tabela 2: correlação de Pearson entre ln(variável) e ln(saída)</h3>
+   <p class="note"><span data-v="nMolas"></span> molas na rigidez e <span data-v="nA20"></span> na dutilidade. Em destaque, |r| ≥ 0,70, o limiar da etapa 1 (Akoglu, 2018).</p>
+   <svg class="chart" id="corrHeat" viewBox="0 0 420 300" role="img" aria-label="Mapa de calor da correlação de Pearson em ln"></svg>
+  </div>
+  <div class="stack rv alt">
+   <div class="card-box">
+    <span class="chip">4.2 Seleção das variáveis</span>
+    <p>A massa quase não tem relação com nenhuma das duas. A variável mais ligada às duas é a esbeltez Ltot/h, igual ao que vimos na etapa 1. Altura, espiras e largura total parecem fracas quando olhadas sozinhas, mas isso acontece porque as medidas mudam juntas de uma mola para outra e o efeito de uma acaba escondendo o da outra. A regressão múltipla separa esses efeitos. Por isso não escolhemos as variáveis só pela correlação: testamos conjuntos de variáveis (Tabelas 3 e 4).</p>
+    <p>Usando o limiar de 0,70 da etapa 1, as variáveis que aparentam indicar melhor a influência na <b>rigidez</b> são a esbeltez Ltot/h (<span data-v="rEsbK"></span>), o trecho reto L (<span data-v="rLK"></span>) e a espessura do fio h (<span data-v="rhK"></span>). Na <b>dutilidade</b> são a esbeltez Ltot/h (<span data-v="rEsbA"></span>) e o trecho reto L (<span data-v="rLA"></span>); a espessura h fica logo abaixo do limiar (<span data-v="rhA"></span>). Os sinais são opostos nas duas saídas: o que deixa a mola mais rígida deixa a mola menos dúctil. Como L e Ltot andam juntos (L ≈ Ltot − 8·h), o L aparece forte na correlação, mas na regressão múltipla quem entra é o Ltot (Tabela 3).</p>
+   </div>
+  </div>
+ </div>
+ <div class="cols">
+  <div class="card-box rv">
+   <h3>Tabela 3: candidatos para a rigidez K (<span data-v="nMolas"></span> molas)</h3>
+   <p class="note">Barra = erro de validação (deixa-uma-fora). Em azul, o escolhido.</p>
+   <svg class="chart" id="candK" viewBox="0 0 560 300" role="img" aria-label="Erro de validação dos candidatos para a rigidez"></svg>
+   <p>O conjunto h, t, n, Ltot teve o menor erro de validação. Acrescentar L não melhora o modelo (o expoente de L sai <span data-v="expL5"></span>), e trocar Ltot por L dobra o erro: o braço da mola dobra por inteiro, incluindo as curvas, e Ltot mede essa largura total. A massa ficou fora porque é consequência da geometria, é a grandeza que se quer diminuir e não tem correlação com a rigidez; com ela o erro chega a <span data-v="erroKmassa"></span>. Esse candidato usa a massa da mola 94, mantida para comparar com o exemplo da aula; sem ela o resultado praticamente não muda. Já o número de espiras não pode sair: sem ele, o erro sobe de <span data-v="erroK"></span> para <span data-v="erroSemN"></span>, porque as espiras funcionam em série e cada uma soma alongamento.</p>
+  </div>
+  <div class="card-box rv alt">
+   <h3>Tabela 4: candidatos para a dutilidade A (<span data-v="nA20"></span> molas)</h3>
+   <p class="note">Barra = erro de validação (deixa-uma-fora). Em azul, o escolhido.</p>
+   <svg class="chart" id="candA" viewBox="0 0 560 350" role="img" aria-label="Erro de validação dos candidatos para a dutilidade"></svg>
+   <p>O conjunto esbeltez e n teve o menor erro de validação (<span data-v="erroAesbn"></span>). A esbeltez junta h e Ltot numa variável só: quando os dois entram separados, os expoentes saem quase iguais e de sinais opostos (<span data-v="expAh"></span> para h e <span data-v="expALtot"></span> para Ltot), ou seja, a dutilidade responde à razão entre eles, e a esbeltez dá praticamente o mesmo R² com uma variável a menos. Isso faz sentido: a mola falha quando a dobra do braço chega ao limite do material, e quanto mais comprido o braço em relação à espessura do fio, mais ele estica antes disso. O número de espiras baixa o erro de <span data-v="erroAesb"></span> para <span data-v="erroAesbn"></span>, mas o efeito dele é pequeno e incerto (seção 4.4); ele ficou porque o modelo precisa responder às espiras, que mudam entre as molas pedidas pelo professor. Com as cinco medidas o erro sobe para <span data-v="erroA5"></span>, variáveis demais para <span data-v="nA20"></span> molas, e o exemplo da aula (h, L, m) ficou com <span data-v="erroAaula"></span>.</p>
+  </div>
  </div>
 </div></section>
 
-<!-- 06 correlação e modelos -->
-<section class="sec band-gray" id="influencia" data-title="Correlação e modelos"><div class="wrap">
- <div class="sh rv"><span class="num">06</span><div><h2>O que a geometria muda</h2><p>Calculamos a correlação de Pearson entre cada medida e os resultados. Nenhuma medida sozinha passou de 0,70, o nosso critério de relação forte. As relações fortes só apareceram quando combinamos as medidas.</p></div></div>
+<!-- 4.3 outliers -->
+<section class="sec band-gray" id="outliers" data-title="Outliers"><div class="wrap">
+ <div class="sh rv"><span class="num"></span><div><h2>Outliers: boxplot e resíduos da regressão linear</h2><p>Na etapa 1 os outliers foram procurados por boxplot: a mola seria eliminada se ficasse fora em dois ou mais boxplots. Nenhuma foi eliminada, e os valores com erro de dado saíram só das grandezas afetadas (C das molas 71 e 36 e massa da mola 94). O boxplot, porém, olha cada grandeza sozinha: uma mola muito rígida pode ser só uma mola de fio grosso, e não um erro. Por isso completamos a análise com o método dos resíduos: depois de ajustar a regressão linear em ln, comparamos o valor real de cada mola com o valor do modelo para a geometria dela. Mola que foge do padrão das outras fica com resíduo grande.</p></div></div>
  <div class="cols wide">
-  <div class="card-box rv"><div class="seg" id="infSeg"></div><svg class="chart" id="inf" viewBox="0 0 540 300" role="img" aria-label="Correlação de Pearson"></svg>
-   <p class="note">Índice = t·h³ ÷ (n·Ltot³). Esbeltez = Ltot ÷ h. Linhas tracejadas em ±0,70.</p></div>
-  <div class="card-box rv alt">
-   <div class="row"><label class="note" for="sx">Eixo X</label><select id="sx"></select><label class="note" for="sy">Eixo Y</label><select id="sy"></select></div>
-   <svg class="chart" id="sc" viewBox="0 0 420 320" role="img" aria-label="Dispersão"></svg>
-   <p class="note" id="scNote"></p>
+  <div class="card-box rv">
+   <span class="chip">Etapa 1: boxplot</span>
+   <h3>Cada grandeza olhada sozinha</h3>
+   <p class="note">A linha escura é a mediana, a caixa vai do 1º ao 3º quartil e cada ponto é uma mola; contorno escuro = fora do limite do boxplot.</p>
+   <div class="seg" id="boxSeg"></div>
+   <svg class="chart" id="box" viewBox="0 0 600 640" role="img" aria-label="Boxplot"></svg>
+  </div>
+  <div class="stack rv alt">
+   <div class="card-box accent-box">
+    <span class="chip">Etapa 2: resíduo padronizado</span>
+    <p>Na rigidez, nenhuma mola passou de ±2 (o maior foi a mola <span data-v="maxZKid"></span>, com <span data-v="maxZK"></span>), então nenhuma saiu. Na dutilidade, a mola 65 ficou com <span data-v="z65"></span>: ela rompeu com <span data-v="A65real"></span> de dutilidade, contra <span data-v="A65mod"></span> previstos para a geometria dela, e a força na falha também ficou bem abaixo da prevista, o que é compatível com falha de impressão. Ela saiu do modelo de dutilidade e a regressão foi feita de novo com <span data-v="nA"></span> molas.</p>
+    <p>O R² subiu de <span data-v="r2Aantes"></span> para <span data-v="r2A"></span>, o erro de validação caiu de <span data-v="erroAesbn"></span> para <span data-v="erroA"></span>, e os expoentes passaram de <span data-v="expEsbAntes"></span> para <span data-v="expEsb"></span> (esbeltez) e de <span data-v="expNAantes"></span> para <span data-v="expNA"></span> (espiras). Fizemos uma rodada só: depois do novo ajuste, a mola 73 ficou com resíduo de <span data-v="z73final"></span>, mas não foi retirada, porque a cada retirada o desvio-padrão dos resíduos diminui e sempre aparece outra mola perto do limite. As molas de outros grupos ficaram todas dentro de ±2 nos dois modelos.</p>
+   </div>
+   <div class="card-box">
+    <h3>A mesma regra nos outros modelos</h3>
+    <p class="note">Aplicada aos modelos de força na falha, massa e comprimento da Tabela 6: por isso eles têm <span data-v="nForca"></span>, <span data-v="nMassa"></span> e <span data-v="nC"></span> molas.</p>
+    <ul class="checks" id="resid"></ul>
+   </div>
   </div>
  </div>
+ <div class="card-box rv d1 mt-card">
+  <h3>Figura 2: resíduo padronizado de cada mola nos modelos de rigidez e de dutilidade</h3>
+  <p class="note">As linhas tracejadas marcam ±2; em destaque, a mola que passou do limite. Dutilidade pelo ajuste de <span data-v="nA20"></span> molas, antes de retirar a mola 65.</p>
+  <svg class="chart" id="zFig" viewBox="0 0 1100 420" role="img" aria-label="Resíduo padronizado de cada mola"></svg>
+ </div>
+ <details class="card-box rv d1"><summary>Ver a Tabela 5: resíduos da regressão linear (Res = real − modelo; z = resíduo padronizado)</summary>
+  <div class="scroll"><table id="residT"></table></div>
+ </details>
+</div></section>
+
+<!-- 4.4 modelos finais -->
+<section class="sec band-white" id="modelos" data-title="Modelos finais"><div class="wrap">
+ <div class="sh rv"><span class="num"></span><div><h2>Modelos finais</h2><p>Com a mola 65 fora da dutilidade e nenhuma mola fora da rigidez (seção 4.3), as formas linearizadas ajustadas foram:</p></div></div>
  <div class="cols wide">
-  <div class="card-box scroll rv">
-   <h3>Os modelos que ajustamos (etapa 2)</h3>
-   <p class="note">Potência linearizada com ln e regressão linear múltipla (scikit-learn). Erro = erro médio de validação deixa-uma-fora.</p>
-   <table class="mtab" id="modT"></table>
-   <h3 class="mt">Expoentes da rigidez e teoria de viga</h3>
-   <svg class="chart" id="elast" viewBox="0 0 540 170" role="img" aria-label="Expoentes do modelo de rigidez"></svg>
-   <p class="note">Barra = expoente do modelo; traço escuro = teoria de viga. Ficaram próximos, o que é coerente com tratar cada braço como uma viga em flexão (não é uma prova).</p>
+  <div class="card-box rv">
+   <p class="eq" id="lnK"></p>
+   <p class="eq" id="lnA"></p>
+   <p>Voltando da escala ln com α = e<sup><span data-v="lnAlfaK"></span></sup> = <span data-v="alfaK"></span> e α = e<sup><span data-v="lnAlfaA"></span></sup> = <span data-v="alfaA"></span>, os modelos finais são:</p>
+   <p class="eq big-eq">K = <span data-v="fK"></span> <small>(K em kgf/mm; medidas em mm)</small></p>
+   <p class="eq big-eq">A = <span data-v="fA"></span></p>
+   <h3 class="mt">Tabela 6: modelos finais</h3>
+   <div class="scroll"><table class="mtab" id="modT"></table></div>
+   <p class="note">O modelo de comprimento é quase a própria relação usada para deduzir a espessura nominal (C ÷ n ≈ <span data-v="kC"></span>·h), por isso o R² perto de 1; ele não confirma nada sobre o modelo, só serve para conferir se uma mola segue o padrão de desenho, como na seção 4.7.</p>
+  </div>
+  <div class="stack rv alt">
+   <div class="card-box">
+    <span class="chip">Exemplo de cálculo</span>
+    <h3>Mola 107 (h = <span data-v="h107"></span>, t = <span data-v="t107"></span>, n = <span data-v="n107"></span>, Ltot = <span data-v="Ltot107"></span>)</h3>
+    <p id="ex107K"></p>
+    <svg class="chart" id="cas107" viewBox="0 0 420 210" role="img" aria-label="Soma dos termos de ln K da mola 107"></svg>
+    <p id="ex107A"></p>
+   </div>
+  </div>
+ </div>
+ <div class="cols">
+  <div class="card-box rv">
+   <h3>Figura 3: valor real × valor do modelo, em escala log</h3>
+   <p class="note">Rigidez (esquerda) e dutilidade (direita). A diagonal é o acerto perfeito.</p>
+   <div class="duo"><svg class="chart" id="fig3K" viewBox="0 0 280 270" role="img" aria-label="K real por K do modelo"></svg><svg class="chart" id="fig3A" viewBox="0 0 280 270" role="img" aria-label="A real por A do modelo"></svg></div>
+  </div>
+  <div class="card-box rv alt">
+   <h3>Expoentes da rigidez e teoria de viga</h3>
+   <p class="note">Barra = expoente do modelo, com o intervalo de confiança de 95%; traço escuro = teoria de viga.</p>
+   <svg class="chart" id="elast" viewBox="0 0 540 190" role="img" aria-label="Expoentes do modelo de rigidez"></svg>
+   <p>Os expoentes da rigidez ficaram perto dos da teoria de viga (Beer; Johnston, 1995) que usamos no índice da etapa 1 (h³, t¹, n⁻¹, Ltot⁻³). Na etapa 1 nós impusemos esses expoentes; agora eles saíram dos próprios dados.</p>
+  </div>
+ </div>
+ <div class="cols">
+  <div class="card-box rv">
+   <h3>O efeito da altura em molas reais</h3>
+   <div id="pares"></div>
+   <p>O efeito da altura também aparece direto em dois pares de molas que têm o mesmo desenho e só mudam a altura: entre a 107 e a 101 a altura muda <span data-v="rt107"></span> vez e a rigidez <span data-v="rK107"></span> vez; entre a 42 e a 37, <span data-v="rt42"></span> e <span data-v="rK42"></span> vez. Nos dois pares a dutilidade quase não muda (<span data-v="A107"></span> e <span data-v="A101"></span>; <span data-v="A42"></span> e <span data-v="A37"></span>).</p>
+  </div>
+  <div class="card-box accent-box rv alt">
+   <span class="chip">Espiras</span>
+   <p>No modelo de dutilidade o efeito do número de espiras é pequeno e incerto (intervalo de confiança de 95% do expoente de <span data-v="icAn"></span>). Na força, o expoente de n é zero, o que faz sentido: cada espira aguenta a mesma força, e espiras a mais só somam alongamento.</p>
+  </div>
+ </div>
+</div></section>
+
+<!-- 4.5 validação e superajuste -->
+<section class="sec band-gray" id="validacao" data-title="Validação"><div class="wrap">
+ <div class="sh rv"><span class="num"></span><div><h2>Validação e teste de superajuste</h2><p>Superajuste é o modelo acertar as molas usadas no ajuste e errar as que ele não viu. Para testar, o modelo foi ajustado só com as <span data-v="n17"></span> molas originais e usado para prever as <span data-v="nOutros"></span> molas dos outros grupos, medidas por outras pessoas (Tabela 7 e Figura 4).</p></div></div>
+ <div class="cols wide">
+  <div class="card-box rv">
+   <h3>Figura 4: rigidez prevista pelo modelo das <span data-v="n17"></span> molas originais × rigidez real</h3>
+   <p class="note">Em cinza, as molas do ajuste; em cor, as <span data-v="nOutros"></span> molas de outros grupos, com o erro de cada uma. Escala log.</p>
+   <svg class="chart" id="fig4" viewBox="0 0 460 420" role="img" aria-label="Rigidez prevista pelo modelo das 17 molas por rigidez real"></svg>
   </div>
   <div class="stack rv alt">
    <div class="card-box scroll">
-    <h3>Por que esse modelo</h3>
-    <p class="note">Comparação de formas de prever K.</p>
-    <table class="mtab" id="cmpT"></table>
+    <h3>Tabela 7: modelo das <span data-v="n17"></span> molas originais</h3>
+    <p class="note">Erro no ajuste e nas <span data-v="nOutros"></span> molas de outros grupos.</p>
+    <table class="mtab" id="t7"></table>
    </div>
-   <div class="card-box accent-box">
-    <span class="chip">Validação</span>
-    <h3>Teste com molas que o modelo não conhecia</h3>
-    <p>Antes de entrarem no modelo, as molas 32 e 37 do grupo 1 foram previstas pelo modelo de 17 molas. Erro médio: <b>K 6,2%</b>, dutilidade 26% e massa 4,1%. A massa ficou fora das entradas porque ela é resultado da geometria.</p>
+   <div class="card-box scroll">
+    <h3>Os expoentes quase não mudaram</h3>
+    <p class="note">Rigidez, antes (<span data-v="n17"></span> molas) e depois (<span data-v="nMolas"></span> molas) de juntar as molas de outros grupos.</p>
+    <table class="mtab" id="antesDepois"></table>
    </div>
   </div>
  </div>
-</div></section>
-
-<!-- 07 insights -->
-<section class="sec band-white" id="insights" data-title="O que aprendemos"><div class="wrap">
- <div class="sh rv"><span class="num">07</span><div><h2>O que aprendemos com os dados</h2><p>Seis observações que guiaram as nossas escolhas no projeto da mola.</p></div></div>
- <div class="ins st" id="ins"></div>
+ <div class="card-box accent-box rv d1 mt-card">
+  <p>Nas molas que o modelo nunca tinha visto, o erro da rigidez foi de <span data-v="erroK6"></span>, contra <span data-v="erroKajuste17"></span> nas molas do ajuste e <span data-v="erroKloo17"></span> na validação deixa-uma-fora delas, e o R² nelas deu <span data-v="r2K6"></span>. Os erros de cada mola foram <span data-v="errosNovas"></span>. Quando juntamos as <span data-v="nOutros"></span> molas, os expoentes quase não mudaram (<span data-v="mudancaExp"></span>). Colocar mais variáveis também não ajuda: com 7 variáveis (h, t, L, n, Ltot, C e m) o R² vai de <span data-v="r2_4var"></span> para <span data-v="r2_7var"></span> e o erro nas molas novas continua <span data-v="erro_7var"></span>.</p>
+  <p>O R² fica alto porque a rigidez varia <span data-v="varK"></span> vezes entre as molas, e numa faixa dessas errar 5% é pouco; por isso usamos o erro percentual em molas fora do ajuste como critério principal. Concluímos que o modelo de rigidez não tem superajuste relevante. O de dutilidade é menos preciso, com erro de 15% a 17%, provavelmente porque a falha depende do ponto mais fraco da mola, que é sensível a defeitos de impressão.</p>
+ </div>
 </div></section>
 
 <!-- 08 projeto -->
@@ -282,20 +378,10 @@
  </div>
 </div></section>
 
-<!-- 09 outliers -->
-<section class="sec band-gray" id="dados" data-title="Outliers e limitações"><div class="wrap">
- <div class="sh rv"><span class="num">09</span><div><h2>Outliers e limitações</h2><p>O que tiramos das contas, por que tiramos e o que ainda pode afetar o resultado.</p></div></div>
- <div class="cols">
-  <div class="card-box scroll rv">
-   <h3>Etapa 1: regra dos dois boxplots</h3>
-   <p class="note">Uma mola só sai se ficar fora do limite em dois boxplots. Nenhuma saiu inteira.</p>
-   <table class="mtab" id="outT"></table>
-  </div>
-  <div class="stack rv alt">
-   <div class="card-box"><h3>Etapa 2: resíduo dos modelos (|z| &gt; 2)</h3><ul class="checks" id="resid"></ul></div>
-  </div>
- </div>
- <div class="card-box rv mt-card"><h3>Limitações</h3><ul class="checks warn-list st" id="notes"></ul></div>
+<!-- 4.8 limitações -->
+<section class="sec band-gray" id="dados" data-title="Limitações"><div class="wrap">
+ <div class="sh rv"><span class="num"></span><div><h2>Limitações</h2></div></div>
+ <div class="card-box rv mt-card"><ul class="checks warn-list st" id="notes"></ul></div>
 </div></section>
 
 <!-- 10 conclusão -->

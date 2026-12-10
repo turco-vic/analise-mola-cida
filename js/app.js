@@ -314,86 +314,178 @@ $('play').onclick=()=>{stopAnim();const t0=performance.now(),T=4200;
   const st=t=>{const k=Math.min(1,(t-t0)/T);$('loadR').value=Math.round(k*1000);setLoad(cur.Ff*k);anim=k<1?requestAnimationFrame(st):null};anim=requestAnimationFrame(st)};
 select(M[0]);
 
-/* ===== 05 estatística ===== */
+const NOME_SAIDA={K:'rigidez',A:'dutilidade',forca:'força',m:'massa',C:'comprimento'};
+const lista=ids=>ids.length>1?ids.slice(0,-1).join(', ')+' e '+ids[ids.length-1]:ids.join('');
+/* ===== 4.1 e 4.2 retas, correlação e candidatos ===== */
+const erroTxt=e=>fmt(e*100,e>=.3?0:1)+'%';        // como no relatório: 170%, 40%, 9,3%, 23,0%
+const nm=(v,d=2)=>(v<0?'−':'')+fmt(Math.abs(v),d);  // número com menos tipográfico, sem "+"
+const sig3=v=>{const s=(+v).toPrecision(3);return(+s<1?s:String(+s)).replace('.',',')};
+/* lê "K = 136,6 · h^2,75 · L^0,09" (texto gerado pelo programa) em {h:2.75, L:0.09} */
+const expoentesDe=f=>Object.fromEntries([...f.matchAll(/(\w+)\^(-?[\d,]+)/g)].map(([,k,e])=>[k,+e.replace(',','.')]));
+const cand=(s,v)=>E.candidatos.find(c=>c.saida===s&&c.variaveis===v);
+const corr=Object.fromEntries(E.correlacoes_ln.map(c=>[c.variavel,c]));
+const zDe=(lista,id)=>lista.find(r=>r.ID===id);
+Object.assign(V,{
+  r2Ind:fmt(E.retas[1].R2,3),erroInd:erroTxt(E.retas[1].erro_validacao),nA20:MOD.A.residuos_antes.length,
+  rEsbK:sgn(corr.esbeltez.K,2),rLK:sgn(corr.L.K,2),rhK:sgn(corr.h.K,2),rEsbA:sgn(corr.esbeltez.A,2),rLA:sgn(corr.L.A,2),rhA:sgn(corr.h.A,2),
+  expL5:fmt(expoentesDe(cand('K','h, t, L, n, Ltot').formula).L,2),erroKmassa:erroTxt(cand('K','h, L, m').erro_validacao),
+  erroAesbn:pct(cand('A','esbeltez, n').erro_validacao),erroAesb:pct(cand('A','esbeltez').erro_validacao),
+  erroA5:pct(cand('A','h, t, L, n, Ltot').erro_validacao,0),erroAaula:pct(cand('A','h, L, m').erro_validacao),
+  expAh:sgn(expoentesDe(cand('A','h, Ltot').formula).h,2),expALtot:sgn(expoentesDe(cand('A','h, Ltot').formula).Ltot,2),
+});
+
+/* Tabela 1: coeficientes com 3 algarismos significativos, como no relatório */
+$('retaT').innerHTML=`<thead><tr><th>Modelo</th><th>R²</th><th>Erro de validação</th><th>Fórmula</th></tr></thead><tbody>`+
+  E.retas.map(r=>{const[a,b]=[...r.formula.matchAll(/[\d,]+(?= ·)|(?<=\+ )[\d,]+/g)].map(x=>+x[0].replace(',','.')),
+    x=r.variaveis.endsWith('indice_rigidez')?'índice':'t';
+    return`<tr><td>K = a·${x} + b${x==='índice'?' (etapa 1)':''}</td><td>${fmt(r.R2,3)}</td><td>${erroTxt(r.erro_validacao)}</td><td>K = ${sig3(a)}·${x} + ${sig3(b)}</td></tr>`}).join('')+'</tbody>';
+
+/* Tabela 2 como mapa de calor; |r| ≥ 0,70 em cor cheia */
+(function(){const W=420,H=300,pl=150,pt=30,cw=(W-pl-10)/2,rh=(H-pt-4)/E.correlacoes_ln.length,
+  NOME={h:'h',t:'t',L:'L',n:'n',Ltot:'Ltot',C:'C',m:'m',esbeltez:'Esbeltez Ltot/h'};
+  let s=['ln K','ln A'].map((t,j)=>`<text x="${pl+cw*j+cw/2}" y="${pt-10}" text-anchor="middle" style="font-size:13px;fill:var(--ink);font-weight:800">${t}</text>`).join('');
+  E.correlacoes_ln.forEach((c,i)=>{const y=pt+i*rh;
+    s+=`<text x="${pl-12}" y="${y+rh/2+4}" text-anchor="end" style="font-size:12.5px;fill:var(--ink);font-weight:700;font-style:${c.variavel==='esbeltez'?'normal':'italic'}">${NOME[c.variavel]}</text>`;
+    ['K','A'].forEach((k,j)=>{const r=c[k],forte=Math.abs(r)>=.7,cor=r<0?'#3f4b5e':'#2f5bea';
+      s+=`<g class="a-fade" style="--i:${i*2+j}"><rect x="${pl+cw*j+3}" y="${y+2}" width="${cw-6}" height="${rh-4}" rx="7" fill="${cor}" fill-opacity="${forte?1:.07+Math.abs(r)*.3}"${forte?'':` stroke="${cor}" stroke-opacity=".25"`}><title>ln ${NOME[c.variavel]} × ln ${k}: r = ${fmt(r,3)}</title></rect>
+        <text x="${pl+cw*j+cw/2}" y="${y+rh/2+5}" text-anchor="middle" style="font-size:14px;font-weight:800;fill:${forte?'#fff':'var(--ink)'}">${sgn(r,2)}</text></g>`})});
+  $('corrHeat').innerHTML=s})();
+
+/* Tabelas 3 e 4 como barras do erro de validação, na ordem do relatório */
+function candChart(id,saida,linhas){const W=560,pl=198,bw=190,rh=56,pt=4,H=pt+linhas.length*rh,mx=Math.max(...linhas.map(([v])=>cand(saida,v).erro_validacao))*1.05,X=e=>e/mx*bw;
+  let s='';linhas.forEach(([v,obs],i)=>{const c=cand(saida,v),y=pt+i*rh,esc=obs==='escolhido';
+    if(esc)s+=`<rect x="0" y="${y}" width="${W}" height="${rh-4}" rx="10" fill="var(--blue-soft)"/>`;
+    s+=`<text x="${pl-10}" y="${y+21}" text-anchor="end" style="font-size:13px;fill:var(--ink);font-weight:800">${v}${v==='h, L, m'?' (aula)':''}</text>
+      <text x="${pl-10}" y="${y+38}" text-anchor="end" style="font-size:11px;fill:var(--ink-2)">R² ${fmt(c.R2,3)} · ajust. ${fmt(c.R2_ajustado,3)}</text>
+      <rect class="a-bar ${esc?'bp':'bn'}" style="--i:${i}" x="${pl}" y="${y+12}" width="${X(c.erro_validacao)}" height="22" rx="3"/>
+      <text class="a-fade" style="--i:${i};font-size:12.5px;fill:var(--ink);font-weight:800" x="${pl+X(c.erro_validacao)+7}" y="${y+28}">${erroTxt(c.erro_validacao)}</text>`;
+    if(obs)s+=`<text x="${W-4}" y="${y+28}" text-anchor="end" style="font-size:11px;fill:var(--ink-2);font-weight:${esc?800:600}">${obs}</text>`});
+  $(id).setAttribute('viewBox',`0 0 ${W} ${H}`);$(id).innerHTML=s}
+candChart('candK','K',[['h, t, n, Ltot','escolhido'],['h, t, L, n, Ltot',`expoente de L = ${V.expL5}`],['h, t, L, n','L no lugar de Ltot'],['h, t, Ltot','sem n'],['h, L, m','com a massa']]);
+candChart('candA','A',[['esbeltez, n','escolhido'],['h, Ltot',''],['esbeltez',''],['h, n, Ltot',''],['h, L, m',''],['h, t, L, n, Ltot','variáveis demais']]);
+
+/* ===== 4.3 outliers: boxplot da etapa 1 e resíduo padronizado ===== */
 const MET={K:{n:'Rigidez K',u:'kgf/mm',d:4},Ff:{n:'Força na falha',u:'kgf',d:2},duct:{n:'Dutilidade A',u:'%',d:1},dLf:{n:'Alongamento na falha',u:'mm',d:1},m:{n:'Massa',u:'g',d:1}};
 const SETS=[['todas',M],...ORIGENS.map(([k,l])=>[l,M.filter(m=>ORIG(m)===k)])];
-function drawBox(k,again){const f=MET[k],W=600,H=520,pl=110,pr=14,pt=10,pb=26,all=M.map(m=>m[k]),lo=Math.min(...all),hi=Math.max(...all),pd=(hi-lo)*.06,x0=lo-pd,x1=hi+pd,X=v=>pl+(v-x0)/(x1-x0)*(W-pl-pr);
+function drawBox(k,again){const f=MET[k],W=600,H=640,pl=110,pr=14,pt=10,pb=26,all=M.map(m=>m[k]),lo=Math.min(...all),hi=Math.max(...all),pd=(hi-lo)*.06,x0=lo-pd,x1=hi+pd,X=v=>pl+(v-x0)/(x1-x0)*(W-pl-pr);
   let s='';for(let i=0;i<=5;i++){const v=x0+(x1-x0)*i/5;s+=`<line class="gr" x1="${X(v)}" x2="${X(v)}" y1="${pt}" y2="${H-pb}"/><text x="${X(v)}" y="${H-pb+16}" text-anchor="middle">${fmt(v,f.d>2?3:f.d)}</text>`}
   const rh=(H-pt-pb)/SETS.length;let di=0;
-  SETS.forEach(([nm,arr],ri)=>{const st=stats(arr.map(m=>m[k])),cy=pt+ri*rh+22,bh=24;
-    s+=`<text class="idl" x="${pl-10}" y="${cy+4}" text-anchor="end" style="font-size:12px">${nm} (${arr.length})</text>`;
+  SETS.forEach(([nmS,arr],ri)=>{const st=stats(arr.map(m=>m[k])),cy=pt+ri*rh+22,bh=24;
+    s+=`<text class="idl" x="${pl-10}" y="${cy+4}" text-anchor="end" style="font-size:12px">${nmS} (${arr.length})</text>`;
     s+=`<g class="a-box" style="--i:${ri}"><line class="wh" x1="${X(st.lo)}" x2="${X(st.q1)}" y1="${cy}" y2="${cy}"/><line class="wh" x1="${X(st.q3)}" x2="${X(st.hi)}" y1="${cy}" y2="${cy}"/><line class="wh" x1="${X(st.lo)}" x2="${X(st.lo)}" y1="${cy-7}" y2="${cy+7}"/><line class="wh" x1="${X(st.hi)}" x2="${X(st.hi)}" y1="${cy-7}" y2="${cy+7}"/>
       <rect class="box" x="${X(st.q1)}" y="${cy-bh/2}" width="${Math.max(1,X(st.q3)-X(st.q1))}" height="${bh}" rx="2"/><line class="med" x1="${X(st.med)}" x2="${X(st.med)}" y1="${cy-bh/2}" y2="${cy+bh/2}"/></g>`;
     const lanes=[];[...arr].sort((a,b)=>a[k]-b[k]).forEach(m=>{const x=X(m[k]);let l=0;while(lanes[l]!=null&&x-lanes[l]<22)l++;lanes[l]=x;const y=cy+bh/2+16+l*17,out=m[k]<st.lo||m[k]>st.hi;
       s+=`<g class="a-dot" style="--i:${di++}"><circle class="d-${ORIG(m)}" cx="${x}" cy="${y}" r="4"${out?' stroke="var(--red)" stroke-width="2"':''}><title>Mola ${m.id}: ${fmt(m[k],f.d)} ${f.u}${out?' (fora do limite do boxplot)':''}</title></circle><text class="idl" x="${x}" y="${y-6}" text-anchor="middle">${m.id}</text></g>`})});
-  $('box').innerHTML=s;if(again)replay($('box'));
-  $('statT').innerHTML=`<thead><tr><th>${f.n} (${f.u})</th><th>n</th><th>Média</th><th>Mediana</th><th>Desvio</th><th>CV</th><th>IC 95% da média</th></tr></thead><tbody>`+
-   SETS.map(([nm,arr])=>{const st=stats(arr.map(m=>m[k]));return`<tr><td>${nm}</td><td>${st.n}</td><td>${fmt(st.mean,f.d)}</td><td>${fmt(st.med,f.d)}</td><td>${fmt(st.sd,f.d)}</td><td>${fmt(st.cv,0)}%</td><td>${fmt(st.ici,f.d)} a ${fmt(st.ics,f.d)}</td></tr>`}).join('')+'</tbody>'}
+  $('box').innerHTML=s;if(again)replay($('box'))}
 seg($('boxSeg'),Object.entries(MET).map(([k,v])=>[k,v.n]),drawBox,'K');
 
-/* ===== 06 correlação (Pearson) e modelos ===== */
-const VARS={h:'Espessura do fio h',t:'Altura t',L:'Comprimento do braço L',n:'Espiras n',Ltot:'Largura total Ltot',C:'Comprimento C',m:'Massa m',idx:'Índice t·h³/(n·Ltot³)',esb:'Esbeltez Ltot/h'};
-function drawInf(res,again){const rows=Object.entries(VARS),W=540,H=300,pl=170,pr=50,pt=6,pb=22,X=v=>pl+(v+1)/2*(W-pl-pr),bh=(H-pt-pb)/rows.length;
-  let s=`<line class="ax" x1="${X(0)}" x2="${X(0)}" y1="${pt}" y2="${H-pb}"/>`;
-  [-.7,.7].forEach(v=>s+=`<line class="gr" x1="${X(v)}" x2="${X(v)}" y1="${pt}" y2="${H-pb}"/>`);
-  [-1,-.5,0,.5,1].forEach(v=>s+=`<text x="${X(v)}" y="${H-5}" text-anchor="middle">${fmt(v,1)}</text>`);
-  rows.forEach(([k,desc],i)=>{const r=pearson(M.map(m=>m[k]),M.map(m=>m[res])),forte=Math.abs(r)>=.7,y=pt+i*bh,x=Math.min(X(0),X(r)),w=Math.abs(X(r)-X(0));
-    if(i===7)s+=`<line class="ax" x1="${pl-160}" x2="${W-pr}" y1="${y}" y2="${y}"/>`;
-    s+=`<text x="${pl-8}" y="${y+bh/2+4}" text-anchor="end" style="fill:var(--ink${forte?'':'-2'});font-size:12px;${forte?'font-weight:650':''}">${desc}</text>`;
-    s+=`<rect class="a-bar ${r<0?'neg bn':'bp'} ${forte?'':'ns'}" style="--i:${i}" x="${x}" y="${y+bh*.18}" width="${Math.max(w,1)}" height="${bh*.64}" rx="2"><title>r = ${fmt(r,3)}</title></rect>`;
-    s+=`<text class="a-fade" style="--i:${i}" x="${W-pr+6}" y="${y+bh/2+4}">${r>0?'+':''}${fmt(r,2)}</text>`});
-  $('inf').innerHTML=s;if(again)replay($('inf'))}
-seg($('infSeg'),[['K','Rigidez K'],['duct','Dutilidade A']],drawInf,'K');
+{const rK=MOD.K.residuos_antes,rA=MOD.A.residuos_antes,maxK=rK.reduce((a,b)=>Math.abs(b.residuo_padronizado)>Math.abs(a.residuo_padronizado)?b:a),
+  r65=zDe(rA,65),ca=cand('A','esbeltez, n'),ea=expoentesDe(ca.formula);
+  Object.assign(V,{maxZKid:maxK.ID,maxZK:sgn(maxK.residuo_padronizado,1),z65:sgn(r65.residuo_padronizado,1),A65real:pct(r65.real,0),A65mod:pct(r65.modelo,0),
+    r2Aantes:fmt(ca.R2,3),expEsbAntes:fmt(ea.esbeltez,2),expEsb:fmt(MOD.A.expoentes.esbeltez,2),expNAantes:fmt(ea.n,2),expNA:fmt(MOD.A.expoentes.n,2),
+    z73final:fmt(zDe(MOD.A.residuos_final,73).residuo_padronizado,1),nForca:MOD.forca.molas,nMassa:MOD.m.molas,nC:MOD.C.molas});
 
-const erroTxt=e=>fmt(e*100,e>=.3?0:1)+'%';
+  /* Figura 2: resíduo padronizado, K à esquerda e A à direita, molas na ordem da Tabela 5 */
+  const W=1100,H=420,pw=530,pt=40,pb=50,ids=rK.map(r=>r.ID),Y=z=>pt+(3.5-z)/7*(H-pt-pb);let s='',i=0;
+  [['Rigidez K',rK,0],['Dutilidade A',rA,570]].forEach(([tit,lista,x0])=>{const pl=x0+34,X=j=>pl+(j+.5)*(pw-34)/ids.length;
+    s+=`<text x="${x0}" y="18" style="font-size:14px;fill:var(--ink);font-weight:800">${tit} (${lista.length} molas)</text>`;
+    [-3,-2,-1,0,1,2,3].forEach(z=>s+=`<text x="${pl-8}" y="${Y(z)+4}" text-anchor="end">${sgn(z,0).replace('+0','0').replace('−0','0')}</text>`);
+    s+=`<line class="ax" x1="${pl}" x2="${x0+pw}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+    [-2,2].forEach(z=>s+=`<line x1="${pl}" x2="${x0+pw}" y1="${Y(z)}" y2="${Y(z)}" stroke="var(--ink-2)" stroke-width="1.4" stroke-dasharray="6 5"/>`);
+    ids.forEach((id,j)=>{const r=zDe(lista,id),x=X(j);
+      s+=`<text x="${x}" y="${H-pb+16}" text-anchor="end" transform="rotate(-60 ${x} ${H-pb+16})" style="font-size:10px">${id}</text>`;
+      if(!r){s+=`<text x="${x}" y="${Y(0)-6}" text-anchor="middle" style="font-size:9px">fora</text>`;return}
+      const z=r.residuo_padronizado,fora=Math.abs(z)>2;
+      s+=`<g class="a-dot" style="--i:${i++}"><line x1="${x}" x2="${x}" y1="${Y(0)}" y2="${Y(z)}" stroke="${fora?'var(--red)':'#c3ccd9'}" stroke-width="2"/><circle class="d-${ORIG(byId[id])}" cx="${x}" cy="${Y(z)}" r="${fora?7:4.5}"${fora?' stroke="var(--red)" stroke-width="3"':''}><title>Mola ${id}: z = ${sgn(z,2)}</title></circle>${fora?`<text x="${x+12}" y="${Y(z)+5}" style="font-size:12px;fill:var(--ink);font-weight:800">mola ${id}: ${sgn(z,2)}</text>`:''}</g>`})});
+  s+=`<text x="${W/2}" y="${H-4}" text-anchor="middle">Mola (ordem da Tabela 5). Azul: nosso grupo · cinza: professor · azul-claro: outros grupos</text>`;
+  $('zFig').innerHTML=s;
+
+  /* Tabela 5 */
+  const k4=v=>nm(v,4),z2=v=>sgn(v,2);
+  $('residT').innerHTML=`<thead><tr><th>ID</th><th>K real</th><th>K modelo</th><th>Res K</th><th>z K</th><th>A real</th><th>A modelo</th><th>Res A</th><th>z A</th></tr></thead><tbody>`+
+    rK.map(r=>{const a=zDe(rA,r.ID);return`<tr${a&&Math.abs(a.residuo_padronizado)>2?' class="sel"':''}><td>${r.ID}</td><td>${k4(r.real)}</td><td>${k4(r.modelo)}</td><td>${sgn(r.Res,4)}</td><td>${z2(r.residuo_padronizado)}</td>`+
+      (a?`<td>${pct(a.real)}</td><td>${pct(a.modelo)}</td><td>${sgnPct(a.Res)}</td><td>${z2(a.residuo_padronizado)}</td>`:'<td>–</td><td>–</td><td>–</td><td>fora (dado)</td>')+'</tr>'}).join('')+'</tbody>';}
+
+/* ===== 4.4 modelos finais ===== */
+const lnForma=(md,saida,nomeVar)=>`ln ${saida} = ${nm(md.ln_alfa,3)} `+Object.entries(md.expoentes).map(([k,e])=>`${e<0?'−':'+'} ${fmt(Math.abs(e),3)}·ln ${nomeVar(k)}`).join(' ');
+$('lnK').textContent=lnForma(MOD.K,'K',k=>k);
+$('lnA').textContent=lnForma(MOD.A,'A',k=>k==='esbeltez'?'(Ltot/h)':k);
+Object.assign(V,{lnAlfaA:nm(MOD.A.ln_alfa,3),alfaA:fmt(MOD.A.alfa,6)});
 $('modT').innerHTML=`<thead><tr><th>Saída</th><th>Fórmula</th><th>R²</th><th>Erro valid.</th><th>Molas</th></tr></thead><tbody>`+
-  [['Rigidez K (kgf/mm)','K'],['Dutilidade A','A'],['Força na falha (kgf)','forca'],['Massa (g)','m'],['Comprimento C (mm)','C']].map(([l,k])=>`<tr><td>${l}</td><td>${fmlModelo(MOD[k])}</td><td>${fmt(MOD[k].R2,3)}</td><td>${erroTxt(MOD[k].erro_validacao)}</td><td>${MOD[k].molas}</td></tr>`).join('')+'</tbody>';
-{const aula=E.candidatos.find(c=>c.saida==='K'&&c.variaveis==='h, L, m'),[rt,ri]=E.retas;
-$('cmpT').innerHTML=`<thead><tr><th>Forma de prever K</th><th>R²</th><th>Erro valid.</th></tr></thead><tbody>`+
-  [['Exemplo da aula (h, L, m)',aula.R2,aula.erro_validacao],['Reta K = a·t + b',rt.R2,rt.erro_validacao],['Reta K = a·índice + b (etapa 1)',ri.R2,ri.erro_validacao],['Potência em h, t, n e Ltot (escolhido)',MOD.K.R2,MOD.K.erro_validacao]]
-  .map(([a,c,d],i)=>`<tr${i===3?' class="sel"':''}><td>${a}</td><td>${fmt(c,3)}</td><td>${erroTxt(d)}</td></tr>`).join('')+'</tbody>';}
-(function(){const T={t:1,h:3,n:-1,Ltot:-3},E=Object.entries(MOD.K.expoentes).map(([par,exp])=>({par,exp,teoria:T[par]})),W=540,H=170,pl=60,pr=20,pt=8,pb=20,X=v=>pl+(v+3.5)/7*(W-pl-pr),bh=(H-pt-pb)/E.length;
-  let s=`<line class="ax" x1="${X(0)}" x2="${X(0)}" y1="${pt}" y2="${H-pb}"/>`;[-3,-2,-1,0,1,2,3].forEach(v=>s+=`<text x="${X(v)}" y="${H-4}" text-anchor="middle">${v}</text>`);
-  E.forEach((e,i)=>{const y=pt+i*bh,x=Math.min(X(0),X(e.exp)),w=Math.abs(X(e.exp)-X(0)),cy=y+bh/2;
-    s+=`<text x="${pl-10}" y="${cy+5}" text-anchor="end" style="font-style:italic;font-weight:700;font-size:14px;fill:var(--ink)">${e.par}</text>`;
-    s+=`<rect class="a-bar ${e.exp<0?'neg bn':'bp'}" style="--i:${i}" x="${x}" y="${y+bh*.22}" width="${w}" height="${bh*.56}" rx="2"/>`;
-    s+=`<line class="a-fade" style="--i:${i};stroke:var(--red);stroke-width:3" x1="${X(e.teoria)}" x2="${X(e.teoria)}" y1="${y+2}" y2="${y+bh-2}"/>`;
-    s+=`<text class="a-fade" style="--i:${i}" x="${e.exp<0?X(0)+8:X(0)-8}" y="${cy+4}" text-anchor="${e.exp<0?'start':'end'}">${fmt(e.exp,2)} (teoria ${e.teoria})</text>`});
+  [['Rigidez K','K'],['Dutilidade A','A'],['Força na falha (kgf)','forca'],['Massa (g)','m'],['Comprimento C (mm)','C']].map(([l,k])=>`<tr><td>${l}</td><td>${fmlModelo(MOD[k])}</td><td>${fmt(MOD[k].R2,3)}</td><td>${pct(MOD[k].erro_validacao)}</td><td>${MOD[k].molas}</td></tr>`).join('')+'</tbody>';
+
+/* passo a passo de um modelo de potência: termos do ln somados um a um (usado também na seção 4.6) */
+const nb=v=>String(+(+v).toFixed(2)).replace('.',',');
+function termos(md,mola){return[{lab:'ln α',val:md.ln_alfa},...Object.entries(md.expoentes).map(([k,e])=>{const x=k==='esbeltez'?mola.Ltot/mola.h:mola[k];
+  return{lab:`${fmt(e,3).replace('-','−')}·ln ${k==='esbeltez'?'(Ltot/h)':k}`,val:e*Math.log(x)}})]}
+const somaTxt=ts=>ts.map((t,i)=>i?`${t.val<0?'−':'+'} ${fmt(Math.abs(t.val),3)}`:nm(t.val,3)).join(' ');
+function cascata(svg,ts,saida){const W=420,pl=118,pr=56,pt=6,rh=28,H=pt+(ts.length+1)*rh+20;let acc=0;const pos=ts.map(t=>{const a=acc;acc+=t.val;return[a,acc]});
+  const all=[0,...pos.flat()],lo=Math.min(...all),hi=Math.max(...all),pd=(hi-lo)*.04,X=v=>pl+(v-lo+pd)/(hi-lo+2*pd)*(W-pl-pr);
+  let s=`<line class="ax" x1="${X(0)}" x2="${X(0)}" y1="${pt}" y2="${H-20}"/>`;
+  ts.forEach((t,i)=>{const[a,b]=pos[i],y=pt+i*rh;
+    s+=`<text x="${pl-8}" y="${y+18}" text-anchor="end" style="font-size:11.5px;fill:var(--ink-2)">${t.lab}</text>
+      <rect class="a-fade ${t.val<0?'bn':'bp'}" style="--i:${i}" x="${Math.min(X(a),X(b))}" y="${y+5}" width="${Math.max(1.5,Math.abs(X(b)-X(a)))}" height="18" rx="2"/>
+      <text class="a-fade" style="--i:${i};font-size:11px;fill:var(--ink);font-weight:700" x="${Math.max(X(a),X(b))+5}" y="${y+18}">${sgn(t.val,3)}</text>`;
+    if(i<ts.length-1)s+=`<line x1="${X(b)}" x2="${X(b)}" y1="${y+23}" y2="${y+rh+5}" stroke="#9aa6b8" stroke-dasharray="2 2"/>`});
+  const y=pt+ts.length*rh;
+  s+=`<text x="${pl-8}" y="${y+18}" text-anchor="end" style="font-size:12px;fill:var(--ink);font-weight:800">ln ${saida}</text><circle class="a-fade" style="--i:${ts.length}" cx="${X(acc)}" cy="${y+14}" r="6" fill="var(--red)"/><text class="a-fade" style="--i:${ts.length};font-size:12px;fill:var(--ink);font-weight:800" x="${X(acc)+(acc<(lo+hi)/2?11:-11)}" y="${y+18}" text-anchor="${acc<(lo+hi)/2?'start':'end'}">${nm(acc,3)}</text>`;
+  [Math.ceil(lo),0,Math.floor(hi)].filter((v,i,a)=>a.indexOf(v)===i).forEach(v=>s+=`<text x="${X(v)}" y="${H-4}" text-anchor="middle">${nm(v,0)}</text>`);
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;return acc}
+{const m=byId[107],tK=termos(MOD.K,m),tA=termos(MOD.A,m),lk=cascata($('cas107'),tK,'K'),la=tA.reduce((s,t)=>s+t.val,0),Kp=Math.exp(lk),Ap=Math.exp(la);
+  Object.assign(V,{h107:nb(m.h),t107:nb(m.t),n107:m.n,Ltot107:nb(m.Ltot)});
+  $('ex107K').innerHTML=`ln K = ${somaTxt(tK)} = <b>${nm(lk,3)}</b>, logo K = e<sup>${nm(lk,3)}</sup> = <b>${fmt(Kp,3)} kgf/mm</b>, contra ${fmt(m.K,3)} medido (diferença de ${pct(Math.abs(dif(Kp,m.K)))}).`;
+  $('ex107A').innerHTML=`Para a dutilidade, ln A = ${somaTxt(tA)} = ${nm(la,3)}, logo A = <b>${fmt(Ap,3)}</b>, contra ${fmt(m.A,3)} medido (${pct(Math.abs(dif(Ap,m.A)))}).`;}
+
+/* gráfico log × log de real × previsto (Figuras 3 e 4) */
+function logXY(svg,pts,o){const W=+svg.viewBox.baseVal.width,H=+svg.viewBox.baseVal.height,pl=46,pr=12,pt=14,pb=40,L=Math.log10,
+  lo=L(o.lo),hi=L(o.hi),X=v=>pl+(L(v)-lo)/(hi-lo)*(W-pl-pr),Y=v=>H-pb-(L(v)-lo)/(hi-lo)*(H-pt-pb);
+  let s=`<rect x="${pl}" y="${pt}" width="${W-pl-pr}" height="${H-pt-pb}" fill="none" stroke="#e1e6ee"/>`;
+  o.ticks.forEach(v=>s+=`<line class="gr" x1="${X(v)}" x2="${X(v)}" y1="${pt}" y2="${H-pb}"/><line class="gr" x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${X(v)}" y="${H-pb+14}" text-anchor="middle">${o.tf(v)}</text><text x="${pl-5}" y="${Y(v)+4}" text-anchor="end">${o.tf(v)}</text>`);
+  s+=`<line x1="${X(o.lo)}" y1="${Y(o.lo)}" x2="${X(o.hi)}" y2="${Y(o.hi)}" stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="5 4"/>`;
+  const lab=pts.filter(p=>p.lab).map(p=>({x:X(p.x),y:Y(p.y),t:p.lab}));placeLabels(lab,W);
+  pts.forEach((p,i)=>s+=`<circle class="a-dot ${p.cls}" style="--i:${i}" cx="${X(p.x)}" cy="${Y(p.y)}" r="${p.r||4.5}"${p.cls==='oco'?'':' stroke="#fff" stroke-width="1"'}><title>${p.tit}</title></circle>`);
+  lab.forEach(l=>s+=`<text class="a-fade" style="font-size:11px;fill:var(--ink);font-weight:800" x="${l.lx}" y="${l.ly}" text-anchor="${l.anchor}">${l.t}</text>`);
+  s+=`<text x="${(pl+W-pr)/2}" y="${H-6}" text-anchor="middle" style="fill:var(--ink-2)">${o.xl}</text><text x="${pl}" y="${pt-4}" style="fill:var(--ink-2)">${o.yl}</text>`;
+  svg.innerHTML=s}
+const tK=v=>String(v).replace('.',','),tA=v=>fmt(v*100,0)+'%';
+logXY($('fig3K'),MOD.K.residuos_final.map(r=>({x:r.real,y:r.modelo,cls:'d-'+ORIG(byId[r.ID]),tit:`Mola ${r.ID}: real ${fmt(r.real,4)}, modelo ${fmt(r.modelo,4)}`})),
+  {lo:.006,hi:.25,ticks:[.01,.02,.05,.1,.2],tf:tK,xl:'K real (kgf/mm)',yl:'K do modelo'});
+logXY($('fig3A'),MOD.A.residuos_final.map(r=>({x:r.real,y:r.modelo,cls:'d-'+ORIG(byId[r.ID]),tit:`Mola ${r.ID}: real ${pct(r.real)}, modelo ${pct(r.modelo)}`})),
+  {lo:.17,hi:1,ticks:[.2,.3,.5,.7,1],tf:tA,xl:'A real',yl:'A do modelo'});
+
+/* expoentes da rigidez com o intervalo de confiança de 95% */
+(function(){const T={t:1,h:3,n:-1,Ltot:-3},IC=E.intervalo_expoentes.K,L=Object.entries(MOD.K.expoentes),W=540,H=190,pl=60,pr=20,pt=8,pb=22,X=v=>pl+(v+3.5)/7*(W-pl-pr),bh=(H-pt-pb)/L.length;
+  let s=`<line class="ax" x1="${X(0)}" x2="${X(0)}" y1="${pt}" y2="${H-pb}"/>`;[-3,-2,-1,0,1,2,3].forEach(v=>s+=`<text x="${X(v)}" y="${H-6}" text-anchor="middle">${nm(v,0)}</text>`);
+  L.forEach(([par,e],i)=>{const y=pt+i*bh,cy=y+bh/2,[a,b]=IC[par],th=T[par];
+    s+=`<text x="${pl-10}" y="${cy+5}" text-anchor="end" style="font-style:italic;font-weight:700;font-size:14px;fill:var(--ink)">${par}</text>`;
+    s+=`<rect class="a-bar ${e<0?'neg bn':'bp'}" style="--i:${i}" x="${Math.min(X(0),X(e))}" y="${y+bh*.24}" width="${Math.abs(X(e)-X(0))}" height="${bh*.52}" rx="2"/>`;
+    s+=`<g class="a-fade" style="--i:${i}"><line x1="${X(a)}" x2="${X(b)}" y1="${cy}" y2="${cy}" stroke="var(--ink)" stroke-width="1.6"/><line x1="${X(a)}" x2="${X(a)}" y1="${cy-6}" y2="${cy+6}" stroke="var(--ink)" stroke-width="1.6"/><line x1="${X(b)}" x2="${X(b)}" y1="${cy-6}" y2="${cy+6}" stroke="var(--ink)" stroke-width="1.6"/>
+      <line style="stroke:var(--red);stroke-width:3" x1="${X(th)}" x2="${X(th)}" y1="${y+2}" y2="${y+bh-2}"/>
+      <text x="${e<0?X(0)+8:X(0)-8}" y="${cy+4}" text-anchor="${e<0?'start':'end'}">${nm(e,2)} (IC ${nm(a,2)} a ${nm(b,2)}; teoria ${nm(th,0)})</text></g>`});
   $('elast').innerHTML=s})();
 
-const XV={h:'h nominal (mm)',h_medido:'h medido (mm)',t:'Altura t (mm)',L:'Braço L (mm)',n:'Espiras n',Ltot:'Largura total Ltot (mm)',C:'Comprimento C (mm)',m:'Massa m (g)',idx:'Índice t·h³/(n·Ltot³)',esb:'Esbeltez Ltot/h',K:'Rigidez K (kgf/mm)'};
-$('sx').innerHTML=Object.entries(XV).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-$('sy').innerHTML=Object.entries(MET).map(([k,v])=>`<option value="${k}">${v.n} (${v.u})</option>`).join('');
-$('sx').value='idx';$('sy').value='K';
-function drawSc(again){const kx=$('sx').value,ky=$('sy').value,f=MET[ky],W=420,H=320,pl=50,pr=14,pt=16,pb=34,xs=M.map(m=>m[kx]),ys=M.map(m=>m[ky]);
-  const ax=Math.min(...xs),bx=Math.max(...xs),px=(bx-ax)*.08||1,by=Math.max(...ys)*1.1,X=v=>pl+(v-ax+px)/(bx-ax+2*px)*(W-pl-pr),Y=v=>H-pb-v/by*(H-pt-pb);let s='';
-  const xd=kx==='idx'?6:kx==='n'?0:kx==='K'?3:1,xf=v=>kx==='idx'?(v*1e4).toLocaleString('pt-BR',{maximumFractionDigits:1}):fmt(v,xd);
-  for(let i=0;i<=4;i++){const v=by*i/4;s+=`<line class="gr" x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end">${fmt(v,f.d>2?3:f.d)}</text>`}
-  for(let i=0;i<=4;i++){const v=ax-px+(bx-ax+2*px)*i/4;s+=`<text x="${X(v)}" y="${H-pb+16}" text-anchor="middle">${xf(v)}</text>`}
-  const it=M.map(m=>({x:X(m[kx]),y:Y(m[ky]),t:String(m.id),m}));placeLabels([...it].sort((a,b)=>a.y-b.y),W);
-  it.forEach((p,i)=>s+=`<g class="a-dot" style="--i:${i};cursor:pointer" data-id="${p.m.id}"><circle class="d-${ORIG(p.m)}" cx="${p.x}" cy="${p.y}" r="4.5"><title>Mola ${p.m.id}</title></circle><text class="idl" x="${p.lx}" y="${p.ly}" text-anchor="${p.anchor}">${p.t}</text></g>`);
-  s+=`<line class="ax" x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}"/><text x="${W-pr}" y="${H-4}" text-anchor="end">${XV[kx]}${kx==='idx'?' × 10⁴':''}</text><text x="${pl}" y="${pt-4}">${f.n} (${f.u})</text>`;
-  $('sc').innerHTML=s;$('sc').querySelectorAll('g[data-id]').forEach(g=>g.onclick=()=>{select(byId[g.dataset.id]);go('ensaio')});
-  $('scNote').textContent=`Pearson r = ${fmt(pearson(xs,ys),2)}. Azul: nosso grupo. Cinza: professor. Azul-claro: outros grupos. Toque em um ponto para ver a mola.`;if(again)replay($('sc'))}
-$('sx').onchange=()=>drawSc(true);$('sy').onchange=()=>drawSc(true);drawSc(false);
-
-/* ===== 07 insights ===== */
 function pairSVG(pairs){const ids=pairs.flatMap(q=>q.slice(0,2)),W=360,pl=118,pr=64,mx=Math.max(...ids.map(id=>byId[id].K)),X=v=>v/mx*(W-pl-pr);
-  let s='',y=4;pairs.forEach(([a,b,p],pi)=>{[a,b].forEach((id,j)=>{const m=byId[id];s+=`<text x="${pl-8}" y="${y+15}" text-anchor="end" style="font-size:12px;fill:var(--ink-2)">Mola ${id} (${p} = ${fmt(m[p],p==='n'?0:2)})</text><rect class="a-bar ${j?'bp':'bn'}" style="--i:${pi*2+j}" x="${pl}" y="${y+3}" width="${X(m.K)}" height="17" rx="2"/><text class="a-fade" style="--i:${pi*2+j}" x="${pl+X(m.K)+6}" y="${y+16}">${fmt(m.K,4)}</text>`;y+=24});y+=6});
-  return`<svg class="chart" viewBox="0 0 ${W} ${y}" role="img" aria-label="Comparação de K entre pares de molas">${s}</svg>`}
-const ratio=(a,b,k)=>byId[b][k]/byId[a][k];
-const col=(k)=>M.map(m=>m[k]);
-const rKA=pearson(col('K'),col('duct')),rmK=pearson(col('m'),col('K'));
-const maxSingle=Math.max(...['h','t','L','n','Ltot','C','m'].flatMap(k=>[Math.abs(pearson(col(k),col('K'))),Math.abs(pearson(col(k),col('duct')))]));
-const pesada=M.reduce((a,b)=>b.m>a.m?b:a);
-const INS=[
- {t:'Dobrar a altura t quase dobra a rigidez',p:`As molas 112 e 105 só diferem na altura: t passou de ${fmt(byId[112].t,2)} para ${fmt(byId[105].t,2)} mm (×${fmt(ratio(112,105,'t'),2)}) e K foi ×${fmt(ratio(112,105,'K'),2)}. Nas molas 101 e 107, t aumentou ×${fmt(ratio(101,107,'t'),2)} e K aumentou ×${fmt(ratio(101,107,'K'),2)}.`,v:pairSVG([[112,105,'t'],[101,107,'t']]),so:`A dutilidade quase não mudou (101: ${fmt(byId[101].duct,1)}%, 107: ${fmt(byId[107].duct,1)}%). Por isso t é a medida usada para acertar o K exato.`},
- {t:'Mais espiras, mola mais macia',p:`Mudando só o número de espiras: 111 → 82 (n de 3 para 4) a rigidez caiu ${fmt((1-ratio(111,82,'K'))*100,0)}%; 60 → 36 (n de 4 para 5) caiu ${fmt((1-ratio(60,36,'K'))*100,0)}%.`,v:pairSVG([[111,82,'n'],[60,36,'n']]),so:`Cada espira se comporta como uma mola em série. O expoente de n no modelo é −${fmt(-MOD.K.expoentes.n,2)}, perto do −1 da teoria.`},
- {t:'Sozinha, nenhuma medida explica; juntas, sim',p:`A maior correlação de uma medida isolada é |r| = ${fmt(maxSingle,2)}. Combinando as medidas no índice t·h³/(n·Ltot³), a reta K = a·índice + b chega a R² ${fmt(E.retas[1].R2,3)}, e o modelo de potência chega a R² ${fmt(MOD.K.R2,3)}, com erro de validação de ${erroTxt(MOD.K.erro_validacao)}.`,v:`<div class="big n" data-count="${E.retas[1].R2}" data-dec="3" data-pre="R² = ">0</div>`,so:`No modelo, +10% em h deixa a mola cerca de ${fmt(efeito10(MOD.K.expoentes.h),0)}% mais rígida e +10% em Ltot cerca de ${fmt(-efeito10(MOD.K.expoentes.Ltot),0)}% menos rígida.`},
- {t:'Rígida ou dúctil, as duas é difícil',p:`Rigidez e dutilidade andam em sentidos opostos (r = ${fmt(rKA,2)}). A geometria que deixa a mola rígida é a mesma que limita o quanto ela estica.`,v:`<div class="big n" data-count="${rKA}" data-dec="2" data-pre="r = ">0</div>`,so:'É por isso que o alvo do grupo 2 (K alto e A de 10%) é difícil de atingir por completo.'},
- {t:'O peso não diz quão rígida a mola é',p:`A correlação entre massa e rigidez é r = ${fmt(rmK,2)}. A mola ${pesada.id} (${fmt(pesada.m,1)} g) é a mais pesada e a ${M.indexOf(pesada)+1}ª em rigidez entre as ${M.length}; a 12 (${fmt(byId[12].m,1)} g) é mais rígida que ${M.filter(m=>m.m>=3*byId[12].m&&m.K<byId[12].K).length} molas com o triplo do peso ou mais.`,v:`<div class="big n" data-count="${rmK}" data-dec="2" data-pre="r = ">0</div>`,so:`A massa é resultado da geometria (o modelo de massa tem R² ${fmt(MOD.m.R2,3)}), então ela ficou fora das entradas dos modelos.`},
-];
-$('ins').innerHTML=INS.map(c=>`<article class="card"><h3>${c.t}</h3>${c.v}<p>${c.p}</p><p class="so">${c.so}</p></article>`).join('');
+  let s='',y=4;pairs.forEach(([a,b,p],pi)=>{[a,b].forEach((id,j)=>{const m=byId[id];s+=`<text x="${pl-8}" y="${y+15}" text-anchor="end" style="font-size:12px;fill:var(--ink-2)">Mola ${id} (${p} = ${fmt(m[p],2)})</text><rect class="a-bar ${j?'bp':'bn'}" style="--i:${pi*2+j}" x="${pl}" y="${y+3}" width="${X(m.K)}" height="17" rx="2"/><text class="a-fade" style="--i:${pi*2+j}" x="${pl+X(m.K)+6}" y="${y+16}">K ${fmt(m.K,4)}</text>`;y+=24});y+=6});
+  return`<svg class="chart" viewBox="0 0 ${W} ${y}" role="img" aria-label="Rigidez de dois pares de molas que só mudam a altura">${s}</svg>`}
+$('pares').innerHTML=pairSVG([[101,107,'t'],[37,42,'t']]);
+{const r=(a,b,k)=>fmt(byId[a][k]/byId[b][k],2),ic=E.intervalo_expoentes.A.n;
+  Object.assign(V,{rt107:r(107,101,'t'),rK107:r(107,101,'K'),rt42:r(42,37,'t'),rK42:r(42,37,'K'),
+    A107:pct(byId[107].A),A101:pct(byId[101].A),A42:pct(byId[42].A),A37:pct(byId[37].A),icAn:`${nm(ic[0],2)} a ${nm(ic[1],2)}`});}
+
+/* ===== 4.5 validação e superajuste ===== */
+{const D=Object.fromEntries(E.diagnostico.map(d=>[d.saida,d])),dK=D.K,T=E.teste_outros_grupos,[v4,v7]=E.teste_mais_variaveis,m17=E.modelos_17.K,Ks=M.map(m=>m.K);
+  $('t7').innerHTML=`<thead><tr><th>Saída</th><th>Erro no ajuste</th><th>Erro deixa-uma-fora</th><th>Erro nas ${dK.molas_de_terceiros} novas</th><th>R² ajuste</th><th>R² ${dK.molas_de_terceiros} novas</th></tr></thead><tbody>`+
+    [['Rigidez K','K'],['Dutilidade A','A'],['Massa','m']].map(([l,k],i)=>{const d=D[k];return`<tr${i?'':' class="sel"'}><td>${l}</td><td>${pct(d.erro_dentro_do_ajuste)}</td><td>${pct(d.erro_deixando_uma_fora)}</td><td>${pct(d.erro_molas_de_terceiros)}</td><td>${fmt(d.R2_no_ajuste,3)}</td><td>${fmt(d.R2_molas_de_terceiros,3)}</td></tr>`}).join('')+'</tbody>';
+  $('antesDepois').innerHTML=`<thead><tr><th>Expoente</th><th>${m17.molas} molas</th><th>${MOD.K.molas} molas</th></tr></thead><tbody>`+
+    Object.entries(MOD.K.expoentes).map(([k,e])=>`<tr><td><i>${k}</i></td><td>${nm(m17.expoentes[k],2)}</td><td>${nm(e,2)}</td></tr>`).join('')+'</tbody>';
+  Object.assign(V,{erroKajuste17:pct(dK.erro_dentro_do_ajuste),r2K6:fmt(dK.R2_molas_de_terceiros,3),
+    errosNovas:lista(T.map(t=>`${sgnPct(t.K_erro,0)} (${t.ID})`)),
+    mudancaExp:Object.entries(MOD.K.expoentes).map(([k,e])=>`${k}: ${nm(m17.expoentes[k],2)} → ${nm(e,2)}`).join('; '),
+    r2_4var:fmt(v4.R2_ajuste,4),r2_7var:fmt(v7.R2_ajuste,4),erro_7var:pct(v7.erro_6_novas),varK:fmt(Math.max(...Ks)/Math.min(...Ks),0)});
+  /* Figura 4: x = K real, y = K previsto pelo modelo das 17 molas */
+  logXY($('fig4'),[...E.teste_ajuste_17.map(r=>({x:r.K_real,y:r.K_previsto,cls:'oco',tit:`Mola ${r.ID} (ajuste): real ${fmt(r.K_real,4)}, previsto ${fmt(r.K_previsto,4)}`})),
+    ...T.map(t=>({x:t.K_real,y:t.K_previsto,cls:'d-outros',r:6,lab:`${t.ID}: ${sgnPct(t.K_erro,0)}`,tit:`Mola ${t.ID} (${t.origem}): real ${fmt(t.K_real,4)}, previsto ${fmt(t.K_previsto,4)}`}))],
+    {lo:.006,hi:.25,ticks:[.01,.02,.05,.1,.2],tf:tK,xl:'K real (kgf/mm)',yl:`K previsto pelo modelo das ${m17.molas} molas`});}
 
 /* ===== 08 mola com K = 0,075 kgf/mm (a seção completa vem na etapa 5) ===== */
 {const ind=E.busca.primeira,ent=E.escolhida,par=(v,a,b,f)=>`${f(v)} (${f(a)} a ${f(b)})`,k3=v=>fmt(v,3),pc=v=>pct(v,0),g1=v=>fmt(v,1);
@@ -403,16 +495,7 @@ $('ins').innerHTML=INS.map(c=>`<article class="card"><h3>${c.t}</h3>${c.v}<p>${c
     L.map(([k,l,d])=>`<tr><td>${l}</td><td>${fmt(ind[k],d)}</td><td>${fmt(ent[k],d)}</td></tr>`).join('')+
     P.map(([k,l,f])=>`<tr><td>${l}</td><td>${par(ind[k+'_previsto'],ind[k+'_min'],ind[k+'_max'],f)}</td><td>${par(ent[k+'_previsto'],ent[k+'_min'],ent[k+'_max'],f)}</td></tr>`).join('')+'</tbody>';}
 
-/* ===== 09 outliers e limitações ===== */
-$('outT').innerHTML=`<thead><tr><th>Mola</th><th>O que chamou atenção</th><th>Decisão</th></tr></thead><tbody>`+[
- ['107','Rigidez acima do limite do boxplot','Mantida: é a mais rígida por projeto'],
- ['56','Dutilidade de 146%','Mantida na etapa 1'],
- ['94','Massa não combina com a geometria','Mantida; massa fora do modelo de massa'],
- ['71 e 36','C = 260,1 nas duas (C ÷ n = 52, fora dos grupos 41, 27 e 21). A folha da 71 mostra 202,2','C fora das contas que usam C'],
- ['60','Uma leitura de h = 6,25 mm (as outras de 3,20 a 3,26)','Leitura eliminada: erro de digitação'],
-].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')+'</tbody>';
-const NOME_SAIDA={K:'rigidez',A:'dutilidade',forca:'força',m:'massa',C:'comprimento'};
-const lista=ids=>ids.length>1?ids.slice(0,-1).join(', ')+' e '+ids[ids.length-1]:ids.join('');
+/* ===== 4.3 (lista de exclusões por resíduo) e 4.8 limitações ===== */
 {const por={};Object.entries(MOD).forEach(([s,md])=>md.fora_por_residuo.forEach(id=>(por[id]=por[id]||[]).push(NOME_SAIDA[s])));
   const nenhuma=Object.keys(MOD).filter(s=>!MOD[s].fora_por_residuo.length).map(s=>NOME_SAIDA[s]);
   $('resid').innerHTML=[...Object.entries(por).map(([id,ss])=>`A mola ${id} sai do modelo de ${lista(ss)}.`),...(nenhuma.length?[`Nenhuma mola sai do modelo de ${lista(nenhuma)}.`]:[])].map(t=>`<li>${t}</li>`).join('');}
