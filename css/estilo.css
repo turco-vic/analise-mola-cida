@@ -323,3 +323,11 @@ h3.sub{margin:40px 0 14px;font-size:20px;font-weight:800}
 /* 4.6 */
 .cols.t8{margin-top:10px;align-items:start}
 #verEntregue{margin-top:12px}
+
+/* 4.7 molas novas em 3D */
+.molas3d{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.mola3d{display:flex;flex-direction:column;gap:10px}
+.mola3d .stage{height:280px;min-height:280px}
+.mola3d .seg{align-self:flex-start}
+.mola3d .btn{align-self:flex-start}
+@media (max-width:860px){.molas3d{grid-template-columns:minmax(0,1fr)}}

@@ -126,7 +126,7 @@
 
 <!-- bancada (anexo C) -->
 <section class="sec band-white" id="ensaio" data-title="Ensaio de tração"><div class="wrap">
- <div class="sh rv"><span class="num"></span><div><h2>Ensaio de tração</h2><p>Pontos do ensaio de tração de cada mola, na forma carga (kgf) × alongamento (mm). O último ponto de cada mola é a falha. A rigidez K é a média de carga ÷ alongamento desses pontos, e a dutilidade A é o alongamento do último ponto dividido pelo comprimento C. Aqui dá para repetir o ensaio de qualquer uma.</p></div></div>
+ <div class="sh rv"><span class="num"></span><div><h2>Ensaio de tração</h2><p>Pontos do ensaio de tração de cada mola, na forma carga (kgf) × alongamento (mm). O último ponto de cada mola é a falha. A rigidez K é a média de carga ÷ alongamento desses pontos, e a dutilidade A é o alongamento do último ponto dividido pelo comprimento C. Aqui dá para repetir o ensaio de qualquer uma. Além das molas do ajuste, a bancada traz a mola entregue, ensaiada depois (até a plastificação), e as molas 1 e 2 do professor como reta prevista pelo modelo, com o valor medido marcado.</p></div></div>
  <div class="rig card-box rv d1">
   <div class="stage soft" id="rigStage">
    <div class="cap"><b id="rigTitle"></b><span id="rigSub"></span></div>
@@ -447,6 +447,27 @@
   <h3>Tabela 10: mola entregue, alvo do professor, previsto e medido (intervalo de previsão de 95%)</h3>
   <table class="mtab" id="t10"></table>
   <p>Com a altura e a largura medidas, <span data-v="impT"></span> mm e <span data-v="impLtot"></span> mm, no lugar dos <span data-v="entT"></span> mm e <span data-v="entLtot"></span> mm de projeto, a rigidez prevista sobe para <span data-v="impK"></span> kgf/mm e a diferença passa a <span data-v="impDif"></span>, ainda dentro do intervalo (<span data-v="impMin"></span> a <span data-v="impMax"></span>). Uma mola só não valida o modelo inteiro, mas é a primeira mola projetada por ele e ensaiada, e todas as medidas caíram dentro do previsto.</p>
+ </div>
+</div></section>
+
+<!-- 4.7 previsão das molas propostas pelo professor e as molas novas em 3D -->
+<section class="sec band-dark" id="previsao" data-title="Molas 1 e 2"><div class="wrap">
+ <div class="sh rv"><span class="num"></span><div><h2>Previsão das molas propostas pelo professor</h2><p>O professor propôs duas molas para o modelo prever antes do ensaio. Abaixo estão elas e as duas molas da seção anterior, a indicada pelo modelo e a entregue, com a previsão e o intervalo de previsão de 95%. Nas que foram ensaiadas, o valor medido aparece em cima da barra.</p></div></div>
+ <div class="molas3d st" id="molas3d"></div>
+ <div class="cols">
+  <div class="card-box rv">
+   <p>O comprimento C informado confere com o previsto pelo modelo de comprimento nas duas molas (<span data-v="C1prev"></span> e <span data-v="C2prev"></span> mm), ou seja, elas seguem o mesmo padrão de desenho das molas ensaiadas. A mola 1 está inteiramente dentro da faixa ensaiada. A mola 2 tem <span data-v="nMola2"></span> espiras, acima da faixa ensaiada (<span data-v="faixaN"></span>), e sua previsão é uma extrapolação em n; na rigidez essa extrapolação é a mais segura, porque o expoente de n é praticamente −1 (espiras em série), mas na dutilidade a incerteza é maior.</p>
+   <details><summary>Ver a Tabela 11: previsão das molas 1 e 2 (intervalo de previsão de 95%)</summary><div class="scroll"><table class="mtab" id="t11"></table></div></details>
+  </div>
+  <div class="card-box accent-box rv alt">
+   <span class="chip">Resultado do ensaio</span>
+   <p>Depois da nossa previsão, o professor ensaiou as duas molas e passou os resultados (Tabela 12). As quatro medidas caíram dentro dos intervalos de previsão. Na rigidez, a diferença foi de <span data-v="difK1"></span> na mola 1 e de <span data-v="difK2"></span> na mola 2: a mola 1 ficou um pouco acima do erro médio de validação do modelo (<span data-v="erroK"></span>), e a mola 2, mesmo com espiras fora da faixa ensaiada, ficou praticamente no valor previsto, o que é coerente com a rigidez cair na proporção do número de espiras.</p>
+   <p>Na dutilidade, a mola 1 deu <span data-v="A1med"></span> contra <span data-v="A1prev"></span> previstos (<span data-v="dA1"></span>) e a mola 2 deu <span data-v="A2med"></span> contra <span data-v="A2prev"></span> (<span data-v="dA2"></span>). As duas diferenças, de <span data-v="rA1"></span> e <span data-v="rA2"></span> em relação ao previsto, estão dentro do erro esperado para o modelo de dutilidade (cerca de 15%), e a maior delas é justamente a da mola 2, a extrapolação.</p>
+  </div>
+ </div>
+ <div class="card-box scroll rv d1 mt-card">
+  <h3>Tabela 12: molas 1 e 2, previsto × medido no ensaio do professor (intervalo de previsão de 95%)</h3>
+  <table class="mtab" id="t12"></table>
  </div>
 </div></section>
 
