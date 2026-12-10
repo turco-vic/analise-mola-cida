@@ -39,12 +39,7 @@
   </div>
  </div>
  <div class="wrap">
-  <div class="stats">
-   <div class="stat"><strong data-count="17" data-dec="0">0</strong><span>molas analisadas<br>8 do grupo, 9 do professor</span></div>
-   <div class="stat"><strong data-count="80" data-dec="0">0</strong><span>pontos de carga<br>× alongamento</span></div>
-   <div class="stat"><strong data-count="0.998" data-dec="3" data-pre="R² ≥ ">0</strong><span>lineares até plastificar<br>(3 ou mais pontos)</span></div>
-   <div class="stat"><strong data-count="26" data-dec="0" data-suf="×">0</strong><span>de diferença de rigidez<br>entre a mais macia e a mais rígida</span></div>
-  </div>
+  <div class="stats" id="stats"></div>
  </div>
 </section>
 
@@ -91,7 +86,7 @@
  <div class="rig card-box rv d1">
   <div class="stage soft" id="rigStage">
    <div class="cap"><b id="rigTitle"></b><span id="rigSub"></span></div>
-   <div class="flag" id="rigFlag">Início da plastificação</div>
+   <div class="flag" id="rigFlag">Falha</div>
    <div class="hint">Arraste para girar, duplo clique centraliza</div>
   </div>
   <div class="side">
@@ -101,8 +96,8 @@
    <div class="read">
     <div><span>Alongamento</span><strong id="rDL">0</strong><small>mm</small></div>
     <div><span>Rigidez K</span><strong id="rK">0</strong><small>kgf/mm</small></div>
-    <div><span>Ajuste linear</span><strong id="rR2">0</strong><small>R²</small></div>
-    <div><span>Carga limite</span><strong id="rF">0</strong><small>kgf</small></div>
+    <div><span>Comprimento C</span><strong id="rC">0</strong><small>mm</small></div>
+    <div><span>Força na falha</span><strong id="rF">0</strong><small>kgf</small></div>
     <div><span>Dutilidade A</span><strong id="rDu">0</strong><small>%</small></div>
     <div><span>Massa</span><strong id="rM">0</strong><small>g</small></div>
    </div>
@@ -115,7 +110,7 @@
 <section class="sec band-white" id="estatistica" data-title="Estatística"><div class="wrap">
  <div class="sh rv"><span class="num">05</span><div><h2>Como os resultados se distribuem</h2><p>Montamos os boxplots com todas as molas e separando as nossas das do professor. A linha escura é a mediana, a caixa vai do 1º ao 3º quartil e cada ponto é uma mola.</p></div></div>
  <div class="cols wide">
-  <div class="card-box rv"><div class="seg" id="boxSeg"></div><svg class="chart" id="box" viewBox="0 0 600 400" role="img" aria-label="Boxplot"></svg></div>
+  <div class="card-box rv"><div class="seg" id="boxSeg"></div><svg class="chart" id="box" viewBox="0 0 600 520" role="img" aria-label="Boxplot"></svg></div>
   <div class="card-box scroll rv alt"><table id="statT"></table><p class="note">IC 95% da média pela distribuição t de Student. CV é o desvio dividido pela média: quanto maior, mais as molas diferem entre si.</p></div>
  </div>
 </div></section>
@@ -135,7 +130,7 @@
  <div class="cols wide">
   <div class="card-box scroll rv">
    <h3>Os modelos que ajustamos (etapa 2)</h3>
-   <p class="note">Potência linearizada com ln e regressão linear múltipla (scikit-learn), com 19 molas: as 17 daqui e as 32 e 37 do grupo 1. Erro = erro médio de validação deixa-uma-fora.</p>
+   <p class="note">Potência linearizada com ln e regressão linear múltipla (scikit-learn). Erro = erro médio de validação deixa-uma-fora.</p>
    <table class="mtab" id="modT"></table>
    <h3 class="mt">Expoentes da rigidez e teoria de viga</h3>
    <svg class="chart" id="elast" viewBox="0 0 540 170" role="img" aria-label="Expoentes do modelo de rigidez"></svg>
@@ -165,45 +160,10 @@
 <!-- 08 projeto -->
 <section class="sec band-dark" id="projeto" data-title="Mola do grupo 2"><div class="wrap">
  <div class="sh rv"><span class="num">08</span><div><h2>A nossa mola</h2><p>O alvo que recebemos foi K = 0,075 kgf/mm exato e dutilidade A = 10%, o mais perto possível, dentro dos limites da tarefa. Com os modelos, calculamos as dimensões de uma mola nova.</p></div></div>
- <div class="cols">
-  <div class="card-box rv">
-   <div class="seg" id="modSeg"></div>
-   <div class="inputs">
-    <label>K alvo (kgf/mm)<input type="number" id="kAlvo" step="0.001" min="0" inputmode="decimal"></label>
-    <label>A alvo (%)<input type="number" id="aAlvo" step="1" min="0" inputmode="decimal"></label>
-   </div>
-   <button class="btn btn-primary" id="calc">Calcular dimensões</button>
-   <p class="note" id="limTxt"></p>
-   <p class="note warn" id="propWarn" hidden></p>
-  </div>
-  <div class="card-box rv alt">
-   <h3>Como calculamos</h3>
-   <ol class="steps">
-    <li>O modelo de K é resolvido para dar o K alvo exato: a altura t é calculada a partir das outras medidas.</li>
-    <li>A dutilidade só depende de h e Ltot e cai com h maior e Ltot menor. Usamos o maior h nominal e a menor Ltot que os limites deixam (t mínimo de 4 mm).</li>
-    <li>L sai de Ltot − L ≈ 8·h e C do modelo de C. Opções com C acima de 200 mm são descartadas.</li>
-    <li>Quando as opções diferem menos que o erro do modelo de A (16,5%), a escolha vem dos ensaios: as molas 107 e 101, de 3 espiras e h = 3, tiveram as menores dutilidades medidas (20,0% e 21,5%).</li>
-   </ol>
-  </div>
- </div>
- <div class="card-box scroll rv d1 mt-card">
-  <h3>Opções por número de espiras</h3>
-  <table id="optT"></table>
-  <p class="note" id="optNote"></p>
- </div>
- <div class="result rv d1" id="result">
-  <div class="stage glass" id="propStage"><div class="cap"><span id="propSub">Mola proposta</span><b id="propTitle"></b></div><div class="hint">Arraste para girar</div></div>
-  <div class="card-box">
-   <h3>Dimensões para fabricar</h3>
-   <table class="dimtab" id="propT"></table>
-   <div class="row"><button class="btn btn-primary" id="toRig">Ensaiar na bancada</button><button class="btn" id="copy">Copiar dimensões</button></div>
-   <details><summary>Ajuste fino manual</summary><div id="sliders"></div><p class="note" id="manNote"></p></details>
-  </div>
- </div>
- <div class="card-box scroll rv mt-card">
-  <h3>Molas ensaiadas com K mais perto do alvo</h3>
-  <p class="note">Servem de conferência: a proposta deve fazer sentido perto delas.</p>
-  <table id="nearT"></table>
+ <div class="card-box scroll rv d1">
+  <h3>Mola indicada pelo modelo e mola entregue</h3>
+  <p class="note">Intervalo de previsão de 95% entre parênteses.</p>
+  <table class="mtab" id="duasT"></table>
  </div>
 </div></section>
 
@@ -230,7 +190,7 @@
  <ol class="concl st" id="concl"></ol>
 </div></section>
 </main>
-<footer><div class="wrap">Reconstrução 3D: fita de espessura h (medida) e altura t, braços retos de comprimento L, curvas de raio (Ltot − L − h) ÷ 2, espaçamento C ÷ 4n e bases quadradas de lado L. Dados: planilha CIDA_Resultados. Modelos: etapa 2. UniSENAI Campinas.</div></footer>
+<footer><div class="wrap">Reconstrução 3D: fita de espessura h (medida) e altura t, braços retos de comprimento L, curvas de raio (Ltot − L − h) ÷ 2, espaçamento C ÷ 4n (nas molas 71 e 36, que têm o C registrado errado, espaçamento igual ao raio) e bases quadradas de lado L. Dados e modelos: programa etapa2_modelo.py. UniSENAI Campinas.</div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/dados.js"></script>

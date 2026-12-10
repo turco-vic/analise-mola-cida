@@ -168,7 +168,7 @@ section.in .st>*{opacity:1;transform:none}
 .thumb .id{font-weight:800;font-size:18px;letter-spacing:-.02em}
 .thumb .r2{padding:2px 12px 0;font-size:12.5px;color:var(--ink-2)}
 .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px}
-.tag.grupo{background:var(--blue-soft);color:var(--blue)}.tag.professor{background:var(--slate-soft);color:#64748b}
+.tag.grupo{background:var(--blue-soft);color:var(--blue)}.tag.professor{background:var(--slate-soft);color:#56647a}.tag.outros{background:#e9f0fb;color:#1e4b8f}
 details.card-box{margin-top:20px;padding:18px 24px}
 summary{cursor:pointer;font-weight:700}
 details[open] summary{margin-bottom:14px}
@@ -199,7 +199,7 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
 .chart .idl{font-size:10px;fill:var(--ink-2);font-weight:700}
 .ax{stroke:#c3ccd9}.gr{stroke:#e1e6ee;stroke-dasharray:3 4}
 .box{fill:#eef2ff;stroke:#9fb2f5}.wh{stroke:#9fb2f5}.med{stroke:var(--ink);stroke-width:2.5}
-.d-grupo{fill:var(--blue)}.d-professor{fill:var(--slate)}
+.d-grupo{fill:var(--blue)}.d-professor{fill:var(--slate)}.d-outros{fill:var(--blue-2)}
 .bp{fill:var(--blue)}.bn{fill:#64748b}.ns{fill-opacity:.28}
 .faint{fill:none;stroke:var(--slate);stroke-opacity:.25}
 .cur{fill:none;stroke:var(--blue);stroke-width:2.4}
