@@ -74,6 +74,9 @@ const V={};
    difK1:sgnPct(dif(E.pedidas[0].medido.K,E.pedidas[0].K_previsto)),difK2:sgnPct(dif(E.pedidas[1].medido.K,E.pedidas[1].K_previsto)),
    dhGrupo:fmt(mediaDh('grupo'),2),dhOutros:fmt(mediaDh('outros'),2),quedaProf:pct(Math.max(...prof.map(queda)),0),
    listaOutros:porOrigem.map(([o,ids])=>`${ids.length>1?ids.slice(0,-1).join(', ')+' e '+ids[ids.length-1]:ids[0]} do ${o}`).join('; '),
+   lnAlfaK:fmt(MOD.K.ln_alfa,3),alfaK:fmt(MOD.K.alfa,1),nMola2:E.pedidas[1].n,
+   erroSemN:pct(E.candidatos.find(c=>c.saida==='K'&&c.variaveis==='h, t, Ltot').erro_validacao,0),
+   geometrias:fmt(E.busca.geometrias,0),aprovadas:fmt(E.busca.aprovadas.length,0),curvas:fmt(E.curvas_por_h,2),
    C71:fmt(byId[71].C,1),kC:fmt(mediana(M.filter(m=>!C_SUSPEITO.has(m.id)).map(m=>m.C/(m.n*m.h))),1),kL:fmt(E.curvas_por_h,0),
   });}
 

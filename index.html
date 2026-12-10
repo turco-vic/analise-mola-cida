@@ -153,6 +153,74 @@
  </details>
 </div></section>
 
+<!-- 3.2 e 3.3 método -->
+<section class="sec band-gray" id="metodo" data-title="Método"><div class="wrap">
+ <div class="sh rv"><span class="num"></span><div><h2>Método</h2><p>O programa segue o fluxograma da Figura 1. Para escolher as variáveis, calculamos a correlação de Pearson entre o logaritmo de cada variável e o logaritmo da saída e testamos alguns conjuntos de variáveis.</p></div></div>
+ <div class="card-box rv">
+  <ol class="flow st" aria-label="Fluxograma do programa">
+   <li class="fx ar-r" style="grid-area:1/1">Leitura das planilhas<small>(pandas)</small></li>
+   <li class="fx ar-r" style="grid-area:1/2">Cálculo de K e A<small>por mola</small></li>
+   <li class="fx aula ar-r" style="grid-area:1/3"><span><b>1.</b> Seleção das variáveis</span></li>
+   <li class="fx aula ar-d" style="grid-area:1/4"><span><b>2.</b> Criar o modelo</span><small>y = α·x₁<sup>β₁</sup>·x₂<sup>β₂</sup>…</small></li>
+   <li class="fx aula ar-l" style="grid-area:2/4"><span><b>3.</b> Ajustar</span><small>ln y = ln α + Σβ·ln x<br>(LinearRegression)</small></li>
+   <li class="fx aula ar-l" style="grid-area:2/3"><span><b>4.</b> Validar</span><small>R², deixa-uma-fora, resíduo, outros grupos</small></li>
+   <li class="fx" style="grid-area:2/2">Busca da mola e previsão<small>(mola indicada, mola entregue, molas 1 e 2)</small></li>
+  </ol>
+  <p class="note">Figura 1: fluxograma do programa (as etapas 1 a 4, em azul, são as do quadro apresentado em aula).</p>
+ </div>
+ <div class="cols">
+  <div class="card-box rv">
+   <span class="chip">Da potência à reta</span>
+   <h3>O modelo de potência vira uma regressão linear</h3>
+   <p>O modelo supõe um comportamento de potência; por exemplo, com h, t, n e Ltot:</p>
+   <p class="eq">K = α · h<sup>β</sup> · t<sup>γ</sup> · n<sup>δ</sup> · Ltot<sup>ε</sup></p>
+   <p>Aplicando o logaritmo natural nos dois lados, a potência vira uma soma, e o problema passa a ser uma regressão linear múltipla, em que cada ln vira uma variável nova:</p>
+   <p class="eq">ln K = ln α + β·ln h + γ·ln t + δ·ln n + ε·ln Ltot</p>
+   <p>A regressão por mínimos quadrados (Ruggiero; Lopes, 1996), feita com o LinearRegression do scikit-learn (Pedregosa et al., 2011), encontra ln α e os expoentes; a constante volta com α = e<sup>ln α</sup>. Na rigidez, ln α = <span data-v="lnAlfaK"></span>, então α = e<sup><span data-v="lnAlfaK"></span></sup> = <span data-v="alfaK"></span>. O mesmo procedimento vale para a dutilidade, a força na falha, a massa e o comprimento.</p>
+  </div>
+  <div class="stack rv alt">
+   <div class="card-box">
+    <span class="chip">3.3 Programa</span>
+    <h3>A função central ajusta um modelo de potência em ln</h3>
+    <p class="note">O programa etapa2_modelo.py usa pandas para ler as planilhas, numpy para os logaritmos e contas, scikit-learn para a regressão (LinearRegression) e a validação (LeaveOneOut e cross_val_predict), scipy para o intervalo de previsão e matplotlib para os gráficos.</p>
+<pre class="code"><code>def ajustar(tabela, saida, variaveis):
+    X, y = np.log(tabela[variaveis]), np.log(tabela[saida])  # linearização com ln
+    regressao = LinearRegression().fit(X, y)                  # mínimos quadrados
+    previsto = np.exp(regressao.predict(X))                   # volta da escala ln
+    previsto_validacao = np.exp(cross_val_predict(LinearRegression(), X, y, cv=LeaveOneOut()))
+    r2 = regressao.score(X, y)
+    erro_validacao = np.mean(np.abs(previsto_validacao / tabela[saida] - 1))
+    alfa = np.exp(regressao.intercept_)                       # α = e^(ln α)
+    expoentes = dict(zip(variaveis, regressao.coef_))</code></pre>
+   </div>
+  </div>
+ </div>
+ <h3 class="sub rv">A validação usa quatro medidas</h3>
+ <div class="vals st">
+  <div class="card"><span class="big">R²</span><h3>R²</h3><p>Fração da variação entre as molas explicada pelo modelo (calculada em ln), de 0 (pior ajuste) a 1 (melhor ajuste).</p></div>
+  <div class="card"><span class="big">R²<small>aj</small></span><h3>R² ajustado</h3><p>O mesmo, descontando o número de variáveis, para não premiar variável a mais.</p></div>
+  <div class="card"><span class="big">1 fora</span><h3>Erro de validação (deixa-uma-fora)</h3><p>Retira-se uma mola, ajusta-se o modelo com as demais e prevê-se a mola retirada; repete-se para todas e calcula-se a média de |previsto ÷ real − 1|. É a estimativa do erro numa mola nova e foi o critério de escolha entre os candidatos. Quando dois candidatos ficam a menos de 0,5 ponto percentual, escolhe-se o de menos variáveis.</p></div>
+  <div class="card"><span class="big">|z| &gt; 2</span><h3>Identificação de outliers por resíduo</h3><p>Depois da regressão, calcula-se o resíduo de cada mola, Res = real − modelo. Para comparar molas de tamanhos diferentes, usamos o resíduo em ln calculado com a mola fora do ajuste (deixa-uma-fora) e dividido pelo desvio-padrão desses resíduos (resíduo padronizado). Mola com resíduo padronizado acima de 2 em módulo sai daquele modelo, e a regressão linear é feita de novo sem ela, numa rodada só.</p></div>
+ </div>
+ <div class="cols">
+  <div class="card-box accent-box rv">
+   <span class="chip">Teste e variáveis obrigatórias</span>
+   <p>Além disso, as <span data-v="nOutros"></span> molas dos outros grupos foram previstas pelo modelo feito só com as <span data-v="n17"></span> originais, antes de entrarem no ajuste, como teste com molas nunca vistas.</p>
+   <p>O número de espiras n foi mantido em todos os modelos: é uma das entradas do modelo apresentado em aula, muda entre as molas pedidas pelo professor (a mola 2 tem <span data-v="nMola2"></span> espiras) e, na rigidez, tirá-lo faz o erro subir de <span data-v="erroK"></span> para <span data-v="erroSemN"></span>.</p>
+  </div>
+  <div class="card-box rv alt">
+   <span class="chip">A busca da mola</span>
+   <h3>Como o programa encontra a mola pedida</h3>
+   <ol class="steps">
+    <li><span>Varre combinações de h (de 0,1 em 0,1 mm), n (3, 4 e 5) e Ltot (de 0,25 em 0,25 mm) dentro dos limites do projeto e da faixa das molas ensaiadas: <span data-v="geometrias"></span> geometrias.</span></li>
+    <li><span>Calcula para cada uma a altura t que dá K = <span data-v="Kalvo"></span> kgf/mm. O trecho reto vem da relação observada em todas as molas, L ≈ Ltot − 8·h (no programa, <span data-v="curvas"></span>·h, a mediana das molas ensaiadas).</span></li>
+    <li><span>Das <span data-v="aprovadas"></span> geometrias aprovadas, ordena pela distância entre a dutilidade prevista e <span data-v="Aalvo"></span>, agrupada em faixas de 0,5 ponto percentual; dentro da mesma faixa, o desempate é pela maior força na falha por grama de massa.</span></li>
+    <li><span>A primeira dessa lista é a mola indicada pelo modelo; ao lado dela o programa mostra a mola que o grupo entregou. Para as molas do professor e para essas duas molas, o programa calcula também o intervalo de previsão de 95%, e compara com o previsto os ensaios feitos depois do ajuste: a mola entregue e as molas 1 e 2.</span></li>
+   </ol>
+  </div>
+ </div>
+</div></section>
+
 <!-- 05 estatística -->
 <section class="sec band-white" id="estatistica" data-title="Estatística"><div class="wrap">
  <div class="sh rv"><span class="num">05</span><div><h2>Como os resultados se distribuem</h2><p>Montamos os boxplots com todas as molas e separando as nossas das do professor. A linha escura é a mediana, a caixa vai do 1º ao 3º quartil e cada ponto é uma mola.</p></div></div>

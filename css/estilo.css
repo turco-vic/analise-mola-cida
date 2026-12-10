@@ -291,3 +291,31 @@ footer{background:var(--navy);color:#8f9dc4;font-size:13px;padding:28px 0 40px}
   .rv,.st>*,.hero h1 .ln>span,.a-bar,.a-col,.a-box,.a-dot,.a-line,.a-fade{transition:none!important;opacity:1!important;transform:none!important;stroke-dashoffset:0!important}
 }
 .card svg.chart{max-width:420px}
+
+/* método: fluxograma, fórmulas, código e medidas */
+.flow{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto;gap:34px 40px;padding:6px 4px}
+.fx{position:relative;display:grid;align-content:center;justify-items:center;gap:4px;min-height:110px;padding:16px;border:1.5px solid #9aa8c0;border-radius:14px;background:#f4f6fa;text-align:center;font-weight:700;font-size:14.5px;color:var(--ink)}
+.fx.aula{background:#e2eaf6;border-color:#7f93b8}
+.fx small{display:block;font-weight:500;font-size:13px;color:var(--ink-2)}
+.fx::after{content:"";position:absolute;background:var(--navy-2)}
+.fx::before{content:"";position:absolute;width:0;height:0;border:6px solid transparent}
+.ar-r::after{left:100%;top:50%;width:34px;height:2px;margin-left:2px}
+.ar-r::before{left:calc(100% + 30px);top:50%;margin-top:-5px;border-left-color:var(--navy-2)}
+.ar-l::after{right:100%;top:50%;width:34px;height:2px;margin-right:2px}
+.ar-l::before{right:calc(100% + 30px);top:50%;margin-top:-5px;border-right-color:var(--navy-2)}
+.ar-d::after{top:100%;left:50%;width:2px;height:28px;margin-top:2px}
+.ar-d::before{top:calc(100% + 24px);left:50%;margin-left:-5px;border-top-color:var(--navy-2)}
+.eq{font-size:17px;font-weight:700;color:var(--ink);background:#f6f8fb;border-radius:12px;padding:10px 14px;margin:10px 0;max-width:none}
+pre.code{background:var(--navy);color:#dbe3fb;border-radius:12px;padding:14px 16px;overflow-x:auto;font:500 12.5px/1.6 ui-monospace,Consolas,monospace;margin-top:8px}
+h3.sub{margin:40px 0 14px;font-size:20px;font-weight:800}
+.vals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.vals .big{font-size:30px}.vals .big small{font-size:15px}
+.vals .card h3{font-size:16px}.vals .card p{font-size:13.5px}
+@media (max-width:900px){
+  .flow{grid-template-columns:minmax(0,1fr);gap:30px}
+  .flow .fx{grid-area:auto!important}
+  .flow .fx::after{left:50%;top:100%;right:auto;width:2px;height:24px;margin:2px 0 0}
+  .flow .fx::before{left:50%;top:calc(100% + 20px);right:auto;margin:0 0 0 -5px;border-color:transparent;border-top-color:var(--navy-2)}
+  .flow .fx:last-child::after,.flow .fx:last-child::before{display:none}
+  .vals{grid-template-columns:minmax(0,1fr)}
+}
