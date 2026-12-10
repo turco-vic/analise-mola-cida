@@ -2,7 +2,7 @@
 
 Site de apresentação do projeto de molas zigue-zague da disciplina **Ciência de Dados (CIDA)**, curso de Análise e Desenvolvimento de Sistemas, UniSENAI Campinas. O site conta a mesma história do relatório final da etapa 2 (`docs/relatorio/relatorio_final.md`).
 
-**Grupo 2:** Bruno Henrique da Silva Pereira, Enzo Alves Turcovic, Henrique de Paula Valim Melo e Maicon Oliveira de Santana.
+**Grupo 2:** Henrique de Paula Valim Melo, Enzo Alves Turcovic, Bruno Henrique da Silva Pereira e Maicon Oliveira de Santana.
 **Orientação:** Prof. Hugo Sakai Idagawa.
 
 ## O que o projeto faz

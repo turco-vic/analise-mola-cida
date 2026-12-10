@@ -55,9 +55,9 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.82);bac
 .logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(140deg,#1f45d6,var(--blue) 45%,var(--blue-2));color:#fff;box-shadow:0 8px 18px -8px rgba(47,91,234,.85),inset 0 1px 0 rgba(255,255,255,.25)}
 .brand:hover .logo path{stroke-dasharray:60;animation:traco .9s ease}
 @keyframes traco{from{stroke-dashoffset:60}to{stroke-dashoffset:0}}
-.word{display:flex;align-items:center;gap:10px;font-size:15.5px;letter-spacing:-.01em}
+.word{display:flex;align-items:center;gap:7px;font-size:15.5px;letter-spacing:-.01em}
 .word b{font-weight:800;letter-spacing:.14em}
-.word .bar{width:18px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--blue-2))}
+.word .hif{font-style:normal;font-weight:800;color:var(--blue)}.foot .word .hif{color:var(--blue-2)}
 .word span{font-weight:600;color:var(--ink-2)}
 .badge{font-size:11.5px;font-weight:700;color:var(--blue);background:var(--blue-soft);border:1px solid #d3defd;padding:3px 10px;border-radius:999px;letter-spacing:.02em}
 .sec-now{font-size:13.5px;font-weight:600;color:var(--ink-2)}

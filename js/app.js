@@ -1,10 +1,10 @@
-/* CIDA | Projeto Molas: lógica da página.
+/* CIDA - Projeto Molas: lógica da página.
    Todos os números vêm de js/dados.js (const ETAPA2), gerado do etapa2_modelo.py por ferramentas/exportar_dados.py. */
 
 const TEAM = [
-  {nome:'Bruno Henrique da Silva Pereira'},
-  {nome:'Enzo Alves Turcovic'},
   {nome:'Henrique de Paula Valim Melo'},
+  {nome:'Enzo Alves Turcovic'},
+  {nome:'Bruno Henrique da Silva Pereira'},
   {nome:'Maicon Oliveira de Santana'},
   {nome:'Prof. Hugo Sakai Idagawa', papel:'Professor orientador', prof:true},
 ];
