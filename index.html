@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Molas zigue-zague: modelo preditivo</title>
+<title>CIDA | Projeto Molas</title>
 <meta name="description" content="Projeto CIDA, grupo 2: modelo preditivo de rigidez e dutilidade de molas zigue-zague impressas em PLA.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,11 @@
 <body>
 <header class="top">
   <div class="wrap">
-    <span class="mark"><span class="logo" aria-hidden="true"><svg viewBox="0 0 30 16" width="22" height="12"><path d="M1 3h4c3 0 3 10 6 10s3-10 6-10 3 10 6 10h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>Molas zigue-zague</span>
+    <a class="brand" href="#inicio" aria-label="CIDA, Projeto Molas: voltar ao início">
+      <span class="logo"><svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><path d="M4 22 L9 9 L14 23 L19 9 L24 23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="27.5" cy="14" r="2.6" fill="currentColor"/></svg></span>
+      <span class="word"><b>CIDA</b><i class="bar" aria-hidden="true"></i><span>Projeto Molas</span></span>
+      <span class="badge">Grupo 2 · Etapa 2</span>
+    </a>
     <span class="sec-now" id="secNow"></span>
   </div>
   <div class="prog" id="prog"></div>
@@ -555,7 +559,41 @@
  </div>
 </div></section>
 </main>
-<footer><div class="wrap">Reconstrução 3D: fita de espessura h (medida) e altura t, braços retos de comprimento L, curvas de raio (Ltot − L − h) ÷ 2, espaçamento C ÷ 4n (nas molas 71 e 36, que têm o C registrado errado, espaçamento igual ao raio) e bases quadradas de lado L. Dados e modelos: programa etapa2_modelo.py. UniSENAI Campinas.</div></footer>
+<footer class="foot">
+ <svg class="foot-spring" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="footGrad" x1="0" x2="1200" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6d8bff" stop-opacity="0"/><stop offset=".2" stop-color="#6d8bff" stop-opacity=".8"/><stop offset=".8" stop-color="#6d8bff" stop-opacity=".8"/><stop offset="1" stop-color="#6d8bff" stop-opacity="0"/></linearGradient></defs><path id="footPath" d="" fill="none" stroke="url(#footGrad)"/></svg>
+ <div class="wrap">
+  <div class="foot-top">
+   <div class="foot-brand">
+    <a class="brand" href="#inicio"><span class="logo"><svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><path d="M4 22 L9 9 L14 23 L19 9 L24 23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="27.5" cy="14" r="2.6" fill="currentColor"/></svg></span><span class="word"><b>CIDA</b><i class="bar" aria-hidden="true"></i><span>Projeto Molas</span></span></a>
+    <p>Modelo preditivo de rigidez e dutilidade de molas impressas em PLA, com dados de ensaio, regressão em ln e validação com molas que o modelo não conhecia.</p>
+    <div class="foot-stats">
+     <div><strong data-v="nMolas"></strong><span>molas ensaiadas</span></div>
+     <div><strong data-v="r2K"></strong><span>R² da rigidez</span></div>
+     <div><strong data-v="erroK"></strong><span>erro de validação</span></div>
+    </div>
+   </div>
+   <div class="foot-col">
+    <h4>Equipe</h4>
+    <ul id="footTeam"></ul>
+   </div>
+   <div class="foot-col">
+    <h4>Navegar</h4>
+    <ul>
+     <li><a href="#metodo">Método</a></li>
+     <li><a href="#modelos">Modelos finais</a></li>
+     <li><a href="#projeto">Mola com K = <span data-v="Kalvo"></span></a></li>
+     <li><a href="#previsao">Molas 1 e 2</a></li>
+     <li><a href="#conclusao">Conclusões</a></li>
+     <li><a href="https://github.com/henriqueVMdev/projeto-molas-cida" target="_blank" rel="noopener">Programa no GitHub ↗</a></li>
+    </ul>
+   </div>
+  </div>
+  <div class="foot-bottom">
+   <span>Ciência de Dados · Análise e Desenvolvimento de Sistemas · UniSENAI Campinas</span>
+   <span class="foot-note">Reconstrução 3D: fita de espessura h e altura t, braços retos L, curvas de raio (Ltot − L − h) ÷ 2, espaçamento C ÷ 4n (nas molas 71 e 36, igual ao raio) e bases L × L. Números gerados do etapa2_modelo.py.</span>
+  </div>
+ </div>
+</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/dados.js"></script>

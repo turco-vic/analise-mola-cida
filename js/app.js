@@ -1,4 +1,4 @@
-/* Molas zigue-zague: lógica da página.
+/* CIDA | Projeto Molas: lógica da página.
    Todos os números vêm de js/dados.js (const ETAPA2), gerado do etapa2_modelo.py por ferramentas/exportar_dados.py. */
 
 const TEAM = [
@@ -180,6 +180,9 @@ new IntersectionObserver(es=>heroOn=es[0].isIntersecting).observe($('heroStage')
 /* ===== 01 equipe ===== */
 const ini=n=>n.replace('Prof. ','').split(' ').filter(w=>w.length>2&&w[0]===w[0].toUpperCase()).map(w=>w[0]);
 $('team').innerHTML=TEAM.map(p=>{const i=ini(p.nome);return`<div class="member${p.prof?' prof':''}"><div class="mono">${i[0]}${i[i.length-1]}</div><h3>${p.nome}</h3>${p.papel?`<p>${p.papel}</p>`:''}</div>`}).join('');
+/* rodapé: equipe e a mola desenhada no topo (zigue-zague com curvas, como as do 3D) */
+$('footTeam').innerHTML=TEAM.map(p=>`<li>${p.nome}${p.papel?`<small>${p.papel}</small>`:''}</li>`).join('');
+{const w=28,r=w/2;let d='M0 20 H80',x=80,k=0;while(x+w<=1120){const up=k++%2===0;d+=` V${up?18:22} a${r} ${r} 0 0 ${up?1:0} ${w} 0`;x+=w}d+=' V20 H1200';$('footPath').setAttribute('d',d)}
 
 /* ===== 02 desenho técnico e legenda ===== */
 const GL=[
