@@ -656,22 +656,36 @@ E.pedidas.forEach((p,i)=>{const F=p.forca_previsto,dl=F/p.K_previsto,dm=p.medido
 $('pick').insertAdjacentHTML('beforeend',`<optgroup label="Previsão do modelo">${E.pedidas.map((p,i)=>`<option value="p${i+1}">${p.mola} (previsão)</option>`).join('')}</optgroup>`);
 document.querySelectorAll('[data-banc]').forEach(b=>b.onclick=()=>{select(BANC_BY[b.dataset.banc==='p1'?'p1':'p2']);go('ensaio')});
 
-/* ===== 4.3 (lista de exclusões por resíduo) e 4.8 limitações ===== */
+/* ===== 4.3 (lista de exclusões por resíduo) e exclusões de dado (3.1) ===== */
 {const por={};Object.entries(MOD).forEach(([s,md])=>md.fora_por_residuo.forEach(id=>(por[id]=por[id]||[]).push(NOME_SAIDA[s])));
   const nenhuma=Object.keys(MOD).filter(s=>!MOD[s].fora_por_residuo.length).map(s=>NOME_SAIDA[s]);
   $('resid').innerHTML=[...Object.entries(por).map(([id,ss])=>`A mola ${id} sai do modelo de ${lista(ss)}.`),...(nenhuma.length?[`Nenhuma mola sai do modelo de ${lista(nenhuma)}.`]:[])].map(t=>`<li>${t}</li>`).join('');}
 $('excl').innerHTML=Object.entries(E.exclusoes).map(([s,d])=>`${NOME_SAIDA[s][0].toUpperCase()+NOME_SAIDA[s].slice(1)}: sem ${lista(Object.keys(d))}.`).map(t=>`<li>${t}</li>`).join('');
-$('notes').innerHTML=[
- `O modelo de dutilidade tem erro de validação de ${erroTxt(MOD.A.erro_validacao)} e foi ajustado com ${MOD.A.molas} molas. A dutilidade prevista é uma estimativa, não uma garantia.`,
- 'Os h nominais foram deduzidos dos dados (C ÷ n ≈ 13,7·h e Ltot − L ≈ 8·h) e ainda precisam ser confirmados com o professor, incluindo o de 2,5 mm.',
- 'Fora das faixas ensaiadas (por exemplo, 6 espiras) a previsão é extrapolação.',
-].map(t=>`<li>${t}</li>`).join('');
-
-/* ===== 10 conclusão (reescrita na etapa 7) ===== */
-$('concl').innerHTML=[
-  `Nenhuma medida sozinha explica a rigidez. Combinadas, explicam: a reta com o índice t·h³/(n·Ltot³) tem R² ${fmt(E.retas[1].R2,3)} e o modelo de potência tem R² ${fmt(MOD.K.R2,3)}, com erro de validação de ${erroTxt(MOD.K.erro_validacao)}.`,
-  `O nosso grupo mediu o h em média ${fmt(M.filter(m=>ORIG(m)==='grupo').reduce((t,m)=>t+m.dh,0)/M.filter(m=>ORIG(m)==='grupo').length,2)} mm acima do valor de projeto. Os modelos usam o h nominal.`,
-].map(t=>`<li>${t}</li>`).join('');
+/* ===== 4.8 limitações e 5 conclusões ===== */
+{const [p1,p2]=E.pedidas,e=MOD.K.expoentes,base=MOD.K.alfa*Math.pow(ENT.h,e.h)*Math.pow(ENT.n,e.n)*Math.pow(ENT.Ltot,e.Ltot);
+  Object.assign(V,{entn:ENT.n,entL:fmt(ENT.L,1),indt1:fmt(IND.t,1),esbInd:fmt(IND.esbeltez,1),tEnt:fmt(Math.pow(E.alvo.K/base,1/e.t),2),
+    K1prev:fmt(p1.K_previsto,4),A1prev0:pct(p1.A_previsto,0),K2prev:fmt(p2.K_previsto,4),A2prev0:pct(p2.A_previsto,0),K1med:fmt(p1.medido.K,4),K2med:fmt(p2.medido.K,4),
+    difK2abs:pct(Math.abs(dif(p2.medido.K,p2.K_previsto))),expKh:sgn(e.h,2),expKLtot:sgn(e.Ltot,2),r2RetaT:fmt(E.retas[0].R2,3),
+    erroK5:pct(cand('K','h, t, L, n, Ltot').erro_validacao),erroKL:pct(cand('K','h, t, L, n').erro_validacao),efMh:sgn(efeito10(Math.round(MOD.m.expoentes.h*100)/100),0)+'%'});
+  $('tIsolado2').innerHTML=$('tIsolado').innerHTML;
+  /* Tabela 13: efeito de +10% em cada dimensão, pelos expoentes; na dutilidade h e Ltot entram pela esbeltez Ltot/h */
+  const expo=(s,k)=>{const x=MOD[s].expoentes;if(s==='A'&&(k==='h'||k==='Ltot'))return(k==='h'?-1:1)*x.esbeltez;return x[k]};
+  const incerto=(s,k)=>{const ic=(E.intervalo_expoentes[s]||{})[k];return ic&&ic[0]<0&&ic[1]>0};
+  /* como no relatório, o efeito sai do expoente com 2 casas (o que aparece nas fórmulas): n na rigidez dá −10%, e não −9% */
+  const cel=(s,k)=>{const x=expo(s,k);if(x==null||Math.abs(x)<.005)return'<td class="nulo">sem efeito</td>';const v=efeito10(Math.round(x*100)/100);
+    return`<td class="${v<0?'neg':'pos'}">${sgn(v,0)}%${incerto(s,k)?' (incerto)':''}</td>`};
+  $('t13').innerHTML=`<thead><tr><th>Dimensão</th><th>Rigidez K</th><th>Dutilidade A</th><th>Força na falha</th><th>Massa</th></tr></thead><tbody>`+
+    [['h','Espessura do fio h'],['t','Altura t'],['n','Espiras n'],['Ltot','Largura total Ltot']].map(([k,l])=>`<tr><td>${l}</td>${['K','A','forca','m'].map(s=>cel(s,k)).join('')}</tr>`).join('')+'</tbody>';
+  $('notes').innerHTML=[
+    `O modelo vale para molas com o mesmo padrão de desenho (Ltot − L ≈ ${V.kL}·h; C ÷ n ≈ ${V.kC}·h) e dentro da faixa ensaiada.`,
+    'A espessura nominal foi deduzida das medidas (C ÷ n e Ltot − L) e não pôde ser confirmada com o professor e os outros grupos a tempo; as molas originais foram descartadas após o ensaio e não puderam ser medidas de novo.',
+    'Os dados vêm de cinco fontes de medição diferentes: nosso grupo, o professor e os grupos 1, 2 e 3.',
+    `O modelo de dutilidade tem erro de 15% a 17% e foi ajustado com ${MOD.A.molas} molas.`,
+    `O erro de validação de ${V.erroK} da rigidez também foi o critério de escolha do modelo, por isso tende a ser um pouco otimista. As medidas mais independentes são o teste com as ${V.nOutros} molas de outros grupos (${V.erroK6}) e as três molas ensaiadas depois do ajuste (erro médio de ${pct(E.erro_medio_3_novas.K)} na rigidez e de ${pct(E.erro_medio_3_novas.A)} na dutilidade).`,
+    'As molas cuja rigidez caía muito no fim do ensaio, sinal de plastificação antes da ruptura, ficaram fora (seção Dados utilizados), então o modelo de dutilidade descreve molas que rompem sem plastificar muito antes.',
+    `Depois do ajuste, três molas novas foram ensaiadas: a entregue e as molas 1 e 2 do professor. A indicada pelo modelo não foi produzida; o próximo passo é ensaiá-la. Na mola entregue, a dutilidade vem do ponto de plastificação (${V.FentMed} kgf); o ensaio foi até ${V.ultimaCarga} kgf, mas sem alongamento registrado nessa carga. Nas molas do ajuste o último ponto é a ruptura; como a ruptura vem depois da plastificação, os ${V.AentMed} são um limite inferior da dutilidade dela, e a comparação com o previsto é aproximada.`,
+    `A mola entregue não é a indicada pelo modelo: a de h = ${V.indh} mm tem a mesma rigidez e dutilidade prevista com cerca de ${V.maisLeve} menos massa.`,
+  ].map(t=>`<li>${t}</li>`).join('');}
 
 /* ===== tema ===== */
 const th=()=>[heroV,rig,...V3].forEach(v=>v.theme());

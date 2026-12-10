@@ -235,7 +235,6 @@ svg.go .a-fade{opacity:1}
 .flag.on{opacity:1;transform:translate(-50%,0)}
 
 /* aprendizados */
-.ins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .card{background:var(--white);border:1px solid var(--edge);border-radius:var(--r);padding:26px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
 .card:hover{box-shadow:var(--shadow-l)}
 .card h3{font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
@@ -277,7 +276,7 @@ ul.warn-list li::before{background:var(--slate)}
 footer{background:var(--navy);color:#8f9dc4;font-size:13px;padding:28px 0 40px}
 
 @media (max-width:900px){
-  .hero,.cols,.cols.wide,.legend,.rig,.result,.ins,.objs{grid-template-columns:minmax(0,1fr)}
+  .hero,.cols,.cols.wide,.legend,.rig,.result,.objs{grid-template-columns:minmax(0,1fr)}
   .stats{grid-template-columns:minmax(0,1fr)}
   .team{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dots{display:none}
@@ -331,3 +330,12 @@ h3.sub{margin:40px 0 14px;font-size:20px;font-weight:800}
 .mola3d .seg{align-self:flex-start}
 .mola3d .btn{align-self:flex-start}
 @media (max-width:860px){.molas3d{grid-template-columns:minmax(0,1fr)}}
+
+/* 5 conclusões */
+.concl3{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.concl3 .eq{font-size:15px}
+.t13 td.pos{color:var(--blue);font-weight:800}.t13 td.neg{color:var(--ink);font-weight:800}.t13 td.nulo{color:var(--ink-2)}
+.fecho p{font-size:17px;color:var(--ink);max-width:none}
+.refs{display:grid;gap:10px;padding-left:18px;color:var(--ink-2);font-size:14.5px}
+.refs+.note a{color:var(--blue);font-weight:700}
+@media (max-width:860px){.concl3{grid-template-columns:minmax(0,1fr)}}

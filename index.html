@@ -473,14 +473,86 @@
 
 <!-- 4.8 limitações -->
 <section class="sec band-gray" id="dados" data-title="Limitações"><div class="wrap">
- <div class="sh rv"><span class="num"></span><div><h2>Limitações</h2></div></div>
+ <div class="sh rv"><span class="num"></span><div><h2>Limitações</h2><p>O que ainda pode afetar o resultado e onde o modelo deixa de valer.</p></div></div>
  <div class="card-box rv mt-card"><ul class="checks warn-list st" id="notes"></ul></div>
 </div></section>
 
-<!-- 10 conclusão -->
-<section class="sec band-white end" id="conclusao" data-title="Conclusão"><div class="wrap">
- <div class="sh rv"><span class="num">10</span><div><h2>Conclusão</h2></div></div>
- <ol class="concl st" id="concl"></ol>
+<!-- 5 conclusões -->
+<section class="sec band-white" id="conclusao" data-title="Conclusões"><div class="wrap">
+ <div class="sh rv"><span class="num"></span><div><h2>Conclusões</h2><p>O que respondemos em cada um dos três objetivos, e o que os dados mostraram sobre cada dimensão da mola.</p></div></div>
+ <div class="objs concl3">
+  <article class="card-box rv">
+   <span class="chip">Objetivo 1: modelo preditivo</span>
+   <p>O modelo de potência com logaritmo e regressão linear múltipla prevê a rigidez com erro médio de <b><span data-v="erroK"></span></b> em molas fora do ajuste (R² = <span data-v="r2K"></span>) e a dutilidade com erro de <b><span data-v="erroA"></span></b> (R² = <span data-v="r2A"></span>). No teste com as <span data-v="nOutros"></span> molas dos outros grupos, previstas antes de entrarem no ajuste, o erro da rigidez foi de <span data-v="erroK6"></span>, próximo dos <span data-v="erroKloo17"></span> da validação deixa-uma-fora das <span data-v="n17"></span> molas originais, então o modelo não está superajustado. Os expoentes ficaram perto dos da teoria de viga e quase não mudaram com as molas novas. A dutilidade depende principalmente da esbeltez Ltot/h, a mesma variável que já tinha aparecido na etapa 1. Os modelos finais, ajustados com <span data-v="nMolas"></span> molas na rigidez e <span data-v="nA"></span> na dutilidade, são:</p>
+   <p class="eq">K = <span data-v="fK"></span> <small>(K em kgf/mm; medidas em mm)</small></p>
+   <p class="eq">A = <span data-v="fA"></span></p>
+  </article>
+  <article class="card-box rv">
+   <span class="chip">Objetivo 2: mola com K = <span data-v="Kalvo"></span> kgf/mm</span>
+   <p>A mola indicada pelo modelo tem h = <span data-v="indh"></span> mm, t = <span data-v="indt"></span> mm, n = <span data-v="indn"></span> e Ltot = <span data-v="indLtot"></span> mm, com rigidez prevista de <span data-v="Kalvo"></span> kgf/mm, dutilidade de cerca de <span data-v="Aind0"></span>, força na falha de cerca de <span data-v="FInd"></span> kgf e massa de <span data-v="mInd"></span> g. A mola entregue (h = <span data-v="enth"></span> mm, t = <span data-v="entT"></span> mm, n = <span data-v="entn"></span>, L = <span data-v="entL"></span> mm e Ltot = <span data-v="entLtot"></span> mm) tem a mesma rigidez e dutilidade previstas, mas <span data-v="mEnt"></span> g.</p>
+   <p>No ensaio, ela deu K = <b><span data-v="KentMed"></span> kgf/mm</b>, <span data-v="difKalvoAbs"></span> abaixo dos <span data-v="Kalvo"></span> kgf/mm pedidos pelo professor, e dutilidade de <b><span data-v="AentMed"></span></b> contra os <span data-v="Aalvo"></span> pedidos; as duas ficaram dentro do intervalo de previsão do modelo. 10% de dutilidade não é alcançável: pelo modelo, pediria esbeltez de cerca de <span data-v="esb10"></span>, e o desenho das molas (trecho reto de no mínimo <span data-v="Lmin"></span> mm e Ltot ≈ L + <span data-v="kL"></span>·h) não deixa a esbeltez cair abaixo de cerca de <span data-v="esbMinDes"></span>; com a rigidez de <span data-v="Kalvo"></span> kgf/mm e a altura mínima de <span data-v="tMin"></span> mm, o mínimo dentro dos limites do projeto é de cerca de <span data-v="minAlim0"></span>.</p>
+  </article>
+  <article class="card-box rv">
+   <span class="chip">Objetivo 3: molas propostas</span>
+   <p>A mola 1 tem rigidez prevista de <span data-v="K1prev"></span> kgf/mm e dutilidade de <span data-v="A1prev0"></span>; a mola 2, de <span data-v="K2prev"></span> kgf/mm e <span data-v="A2prev0"></span>, sendo esta uma extrapolação em número de espiras. No ensaio do professor, a mola 1 deu <span data-v="K1med"></span> kgf/mm e <span data-v="A1med"></span>, e a mola 2, <span data-v="K2med"></span> kgf/mm e <span data-v="A2med"></span>: as quatro medidas ficaram dentro dos intervalos de previsão, e a rigidez da mola 2 ficou a <span data-v="difK2abs"></span> do previsto mesmo fora da faixa de espiras ensaiada.</p>
+  </article>
+ </div>
+ <div class="cols">
+  <div class="card-box rv">
+   <h3>Variáveis que melhor indicam a influência na rigidez e na dutilidade</h3>
+   <p>Na rigidez, as variáveis que mais influenciam são a espessura do fio h e a largura total Ltot, com pesos parecidos e sentidos opostos (expoentes <span data-v="expKh"></span> e <span data-v="expKLtot"></span>); a altura t e o número de espiras n vêm em seguida, com expoentes perto de +1 e −1. Na dutilidade, a variável que melhor indica a influência é a esbeltez Ltot/h (expoente <span data-v="expEsb"></span>), que já era a de maior correlação com as duas saídas (<span data-v="rEsbK"></span> com a rigidez e <span data-v="rEsbA"></span> com a dutilidade); a altura t não tem efeito e o número de espiras tem efeito pequeno e incerto. A massa não indica nenhuma das duas.</p>
+  </div>
+  <div class="card-box rv alt">
+   <h3>Conjuntos de variáveis</h3>
+   <p>Os conjuntos escolhidos foram h, t, n e Ltot para a rigidez e a esbeltez Ltot/h com n para a dutilidade, os de menor erro ao prever molas fora do ajuste (Tabelas 3 e 4). Nenhuma medida sozinha explica as saídas: pela correlação, só a esbeltez, o trecho reto L e a espessura h passam do limiar de 0,70, e a reta com a altura t sozinha tem R² de <span data-v="r2RetaT"></span>. Os outros conjuntos perderam por motivos diferentes. O trecho reto L repete a informação de Ltot (L ≈ Ltot − <span data-v="kL"></span>·h): somado ao modelo da rigidez, o expoente dele sai <span data-v="expL5"></span> e o erro não melhora (<span data-v="erroK5"></span>), e no lugar de Ltot o erro dobra (<span data-v="erroKL"></span>). Sem o número de espiras, o erro da rigidez sobe para <span data-v="erroSemN"></span>. A massa, usada no exemplo da aula (h, L, m), é resultado da geometria e é justamente o que se quer diminuir; com ela o erro da rigidez chega a <span data-v="erroKmassa"></span> e o da dutilidade a <span data-v="erroAaula"></span>. Na dutilidade, h e Ltot separados ou a esbeltez sozinha deram <span data-v="erroAesb"></span>, contra <span data-v="erroAesbn"></span> com esbeltez e n, e as cinco medidas juntas deram <span data-v="erroA5"></span>, variáveis demais para <span data-v="nA20"></span> molas.</p>
+  </div>
+ </div>
+ <div class="cols wide">
+  <div class="card-box rv">
+   <h3>Como cada dimensão afeta a mola</h3>
+   <p class="note">Tabela 13: efeito de aumentar cada dimensão em 10%, mantendo as outras iguais, segundo os expoentes dos modelos.</p>
+   <div class="scroll"><table class="mtab t13" id="t13"></table></div>
+  </div>
+  <div class="card-box rv alt">
+   <p>A espessura do fio é a dimensão que mais pesa na rigidez: como o expoente é perto de 3, um fio 10% mais grosso deixa a mola quase 30% mais rígida. A largura total age no sentido contrário e com peso parecido, porque quanto mais largo o braço, maior a alavanca e mais a mola cede. A altura é proporcional: dobrar a altura dobra a rigidez, sem mudar a dutilidade. As espiras funcionam em série: cada espira a mais deixa a mola mais mole, sem mudar a força que ela aguenta. A dutilidade depende quase só da esbeltez Ltot/h: braço mais largo ou fio mais fino deixam a mola mais dúctil.</p>
+   <p>O trecho reto L e a massa não entram nos modelos finais: L é coberto por Ltot (o braço dobra inteiro, curvas incluídas), e a massa é consequência da geometria. O efeito da espessura na massa (<span data-v="efMh"></span>) deve ser lido com cuidado: nas molas ensaiadas h, t, n e Ltot variam juntos, e o modelo de massa não separa bem o efeito de cada um.</p>
+  </div>
+ </div>
+ <div class="cols">
+  <div class="card-box rv">
+   <h3>Como chegamos a isso</h3>
+   <p>A correlação de Pearson em ln apontou a esbeltez e a espessura como as variáveis mais ligadas à rigidez e à dutilidade, mas, como as medidas mudam juntas de uma mola para outra, ela sozinha não separa o efeito de cada uma. Quem separa é a regressão linear múltipla em ln: testamos vários conjuntos de variáveis, escolhemos pelo menor erro ao prever molas fora do ajuste e confirmamos com as <span data-v="nOutros"></span> molas dos outros grupos. Antes do ajuste final, a mola 65 saiu da dutilidade pela regra do resíduo padronizado; da rigidez nenhuma mola saiu. Os dados também mostram esses efeitos sem modelo nenhum: nos pares 107 e 101 e 42 e 37, que só diferem na altura, a rigidez mudou na mesma proporção da altura e a dutilidade quase não mudou.</p>
+  </div>
+  <div class="card-box rv alt">
+   <h3>Como chegamos à fórmula para gerar a mola</h3>
+   <p>Para projetar uma mola com uma rigidez escolhida, isolamos a altura t na fórmula da rigidez:</p>
+   <p class="eq" id="tIsolado2"></p>
+   <p>Como a dutilidade depende quase só da esbeltez, primeiro escolhemos a menor esbeltez possível dentro dos limites do projeto e das molas ensaiadas (cerca de <span data-v="esbInd"></span>), o que dá a menor dutilidade; depois escolhemos h, n e Ltot e calculamos t pela fórmula para a rigidez ficar em <span data-v="Kalvo"></span> kgf/mm. O programa faz isso para todas as combinações permitidas, ordena pela dutilidade mais próxima de 10% e desempata pela força por grama. A primeira da lista, com h = <span data-v="indh"></span> mm, n = <span data-v="indn"></span>, Ltot = <span data-v="indLtot"></span> mm e t = <span data-v="indt"></span> mm, é a mola indicada pelo modelo. A mola entregue saiu da mesma fórmula: para h = <span data-v="enth"></span> mm, n = <span data-v="entn"></span> e Ltot = <span data-v="entLtot"></span> mm, ela dá t = <span data-v="tEnt"></span> mm, arredondado para <span data-v="entT"></span> mm.</p>
+  </div>
+ </div>
+ <div class="card-box accent-box rv mt-card">
+  <span class="chip">Divergência entre a mola entregue e a mola indicada pelo modelo</span>
+  <p>A mola entregue não é a indicada pelo modelo. O modelo indicou h = <span data-v="indh"></span> mm, t = <span data-v="indt1"></span> mm, n = <span data-v="indn"></span> e Ltot = <span data-v="indLtot"></span> mm, com a mesma rigidez, a mesma dutilidade prevista e praticamente a mesma força na falha da mola entregue, mas cerca de <span data-v="maisLeve"></span> mais leve (<span data-v="mInd"></span> g contra <span data-v="mEnt"></span> g). O grupo optou pela mola de h = <span data-v="enth"></span> mm buscando mais assertividade: ela foi derivada da mola 101, já ensaiada, e o efeito da única medida alterada de forma relevante, a altura, foi confirmado em pares reais de molas (107 × 101 e 42 × 37). Na hora de produzir, essa pareceu a opção mais segura: na mola indicada, a previsão viria só do modelo ajustado aos nossos dados, sem nenhuma mola ensaiada com aquela espessura; na mola entregue, a previsão parte de uma mola real e muda praticamente só a altura.</p>
+  <p>Os ensaios feitos depois mostraram que o modelo também acerta molas que ele não conhecia: a mola entregue e as molas 1 e 2 ficaram dentro dos intervalos de previsão. Com isso, concluímos que a mola entregue não foi a melhor opção disponível: a indicada pelo modelo, com cerca de <span data-v="maisLeve"></span> menos massa, provavelmente atenderia melhor o objetivo de uma mola forte e leve. O próximo passo é produzi-la e ensaiá-la.</p>
+ </div>
+ <div class="card-box rv mt-card fecho">
+  <p>Para o grupo, essa etapa mostrou na prática como os dados de um ensaio viram um modelo útil: escolher as variáveis, linearizar com logaritmo, fazer a regressão e, principalmente, validar com molas que o modelo não conhecia. A mola entregue foi ensaiada e ficou dentro do previsto, com rigidez <span data-v="difKentAbs"></span> abaixo e dutilidade de <span data-v="AentMed"></span>, e as molas 1 e 2 do professor também: são três molas que o modelo não conhecia, todas dentro dos intervalos de previsão. O próximo passo é produzir e ensaiar a mola indicada pelo modelo, a mais leve.</p>
+ </div>
+</div></section>
+
+<!-- referências -->
+<section class="sec band-gray end" id="referencias" data-title="Referências"><div class="wrap">
+ <div class="sh rv"><span class="num"></span><div><h2>Referências</h2></div></div>
+ <div class="card-box rv">
+  <ul class="refs">
+   <li>AKOGLU, H. User's guide to correlation coefficients. <i>Turkish Journal of Emergency Medicine</i>, v. 18, n. 3, p. 91-93, 2018.</li>
+   <li>BEER, F. P.; JOHNSTON, E. R. <i>Resistência dos materiais</i>. 3. ed. São Paulo: Pearson Makron Books, 1995.</li>
+   <li>IDAGAWA, H. S. et al. Proposta de um projeto multidisciplinar para ser aplicado como uma introdução à Ciência de Dados. In: Congresso Brasileiro de Educação em Engenharia (COBENGE), 2024. DOI: 10.37702/2175-957X.COBENGE.2024.5391.</li>
+   <li>PEDREGOSA, F. et al. Scikit-learn: machine learning in Python. <i>Journal of Machine Learning Research</i>, v. 12, p. 2825-2830, 2011.</li>
+   <li>RUGGIERO, M. A. G.; LOPES, V. L. R. <i>Cálculo numérico: aspectos teóricos e computacionais</i>. 2. ed. São Paulo: Makron Books, 1996.</li>
+  </ul>
+  <p class="note">Programa da etapa 2 (etapa2_modelo.py), de onde saem todos os números desta página: <a href="https://github.com/henriqueVMdev/projeto-molas-cida" target="_blank" rel="noopener">github.com/henriqueVMdev/projeto-molas-cida</a>.</p>
+ </div>
 </div></section>
 </main>
 <footer><div class="wrap">Reconstrução 3D: fita de espessura h (medida) e altura t, braços retos de comprimento L, curvas de raio (Ltot − L − h) ÷ 2, espaçamento C ÷ 4n (nas molas 71 e 36, que têm o C registrado errado, espaçamento igual ao raio) e bases quadradas de lado L. Dados e modelos: programa etapa2_modelo.py. UniSENAI Campinas.</div></footer>
