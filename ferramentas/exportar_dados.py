@@ -165,6 +165,13 @@ def main():
                               "K_previsto": limpo(g["K_impressa"]), "K_min": limpo(g["K_impressa_min"]),
                               "K_max": limpo(g["K_impressa_max"])},
         },
+        # Figura 4: as 17 molas originais previstas pelo modelo feito só com elas (pontos cinza do gráfico do programa).
+        "teste_ajuste_17": [{"ID": int(i), "origem": o, "K_real": limpo(k), "K_previsto": limpo(p)}
+                            for i, o, k, p in zip(g["dados"].loc[g["ORIGINAIS"], "ID"], g["dados"].loc[g["ORIGINAIS"], "origem"],
+                                                  g["dados"].loc[g["ORIGINAIS"], "K"], g["previsto_ajuste"])],
+        # Modelos ajustados só com as 17 originais (antes de juntar as molas de outros grupos).
+        "modelos_17": {s: {"molas": int(m["molas"]), "alfa": limpo(m["alfa"]),
+                           "expoentes": {k: limpo(v) for k, v in m["expoentes"].items()}} for s, m in g["modelos_17"].items()},
         "intervalo_expoentes": intervalo_expoentes(texto_programa, resultado_modelos),
         "teste_mais_variaveis": teste_mais_variaveis(texto_programa),
         "erro_medio_3_novas": {k: limpo(sum(abs(x) for x in v) / len(v)) for k, v in g["erros_novas"].items()},
