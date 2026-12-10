@@ -368,13 +368,85 @@
  </div>
 </div></section>
 
-<!-- 08 projeto -->
-<section class="sec band-dark" id="projeto" data-title="Mola do grupo 2"><div class="wrap">
- <div class="sh rv"><span class="num">08</span><div><h2>A nossa mola</h2><p>O alvo que recebemos foi K = 0,075 kgf/mm exato e dutilidade A = 10%, o mais perto possível, dentro dos limites da tarefa. Com os modelos, calculamos as dimensões de uma mola nova.</p></div></div>
- <div class="card-box scroll rv d1">
-  <h3>Mola indicada pelo modelo e mola entregue</h3>
-  <p class="note">Intervalo de previsão de 95% entre parênteses.</p>
-  <table class="mtab" id="duasT"></table>
+<!-- 4.6 mola com K = 0,075 kgf/mm -->
+<section class="sec band-white" id="projeto" data-title="Mola com K = 0,075"><div class="wrap">
+ <div class="sh rv"><span class="num"></span><div><h2>Mola com K = <span data-v="Kalvo"></span> kgf/mm</h2><p>O alvo do professor para o nosso grupo foi rigidez de <span data-v="Kalvo"></span> kgf/mm e dutilidade de <span data-v="Aalvo"></span>. Como a dutilidade depende principalmente da esbeltez Ltot/h, para baixá-la é preciso um braço mais curto ou um fio mais grosso.</p></div></div>
+ <div class="cols wide">
+  <div class="card-box rv">
+   <h3>Por que 10% não é alcançável</h3>
+   <p class="note">Dutilidade prevista pelo modelo × esbeltez, para 3, 4 e 5 espiras. Pontos: molas ensaiadas usadas no modelo de dutilidade.</p>
+   <svg class="chart" id="esbChart" viewBox="0 0 560 360" role="img" aria-label="Dutilidade prevista por esbeltez"></svg>
+  </div>
+  <div class="card-box rv alt">
+   <p>Pelo modelo, uma dutilidade de 10% pediria esbeltez de cerca de <span data-v="esb10"></span>, e o desenho das molas não chega lá: o trecho reto tem no mínimo <span data-v="Lmin"></span> mm e as curvas das pontas somam cerca de <span data-v="kL"></span>·h (Ltot ≈ L + <span data-v="kL"></span>·h), então a esbeltez não fica abaixo de cerca de <span data-v="esbMinDes"></span> nem com o fio de <span data-v="hMax"></span> mm.</p>
+   <p>Além disso, braço curto e fio grosso deixam a mola mais rígida, e para manter K = <span data-v="Kalvo"></span> kgf/mm é preciso compensar com altura menor ou mais espiras, mas a altura mínima é <span data-v="tMin"></span> mm. Com essas restrições, a menor dutilidade prevista dentro dos limites do projeto é de <span data-v="minAlim"></span> (esbeltez de <span data-v="esbMinAlim"></span>) e, dentro da faixa das molas ensaiadas, onde o modelo foi validado, de <span data-v="minAfaixa"></span>. Chegar a 10% não é possível com essas dimensões.</p>
+  </div>
+ </div>
+ <div class="cols wide">
+  <div class="card-box rv">
+   <h3>A busca: <span data-v="geometrias"></span> geometrias, <span data-v="aprovadas"></span> aprovadas</h3>
+   <p class="note">Cada ponto é uma geometria aprovada (K = <span data-v="Kalvo"></span> kgf/mm, dentro dos limites e da faixa ensaiada), com a massa e a dutilidade previstas. Nenhuma chega perto do alvo de 10%.</p>
+   <svg class="chart" id="buscaChart" viewBox="0 0 560 360" role="img" aria-label="Massa por dutilidade das geometrias aprovadas"></svg>
+  </div>
+  <div class="card-box rv alt">
+   <p>A mola indicada pelo modelo é a primeira da lista do programa: h = <span data-v="indh"></span> mm, t = <span data-v="indt"></span> mm, n = <span data-v="indn"></span> e Ltot = <span data-v="indLtot"></span> mm. A mola que entregamos foi outra, de h = <span data-v="enth"></span> mm, derivada da mola 101: mesma espessura e mesmo número de espiras, altura reduzida de <span data-v="t101"></span> para o mínimo de <span data-v="tMin"></span> mm e Ltot de <span data-v="Ltot101"></span> para <span data-v="entLtot"></span> mm, para a rigidez fechar em <span data-v="Kalvo"></span> kgf/mm. A Tabela 8 mostra as duas.</p>
+   <p>Pelas molas 107 e 101, que têm o mesmo desenho e mediram <span data-v="A107"></span> e <span data-v="A101"></span>, a dutilidade real da mola entregue deve ficar entre 20% e 24%. A força na falha confere com a rigidez: <span data-v="Kalvo"></span> kgf/mm × <span data-v="dlInd"></span> mm de alongamento na falha ≈ <span data-v="FInd"></span> kgf.</p>
+  </div>
+ </div>
+ <div class="card-box rv d1 mt-card">
+  <h3>Tabela 8: mola indicada pelo modelo e mola entregue (intervalo de previsão de 95%)</h3>
+  <div class="cols t8">
+   <div class="scroll"><table class="mtab" id="t8"></table></div>
+   <div><p class="note">Barra = intervalo de previsão de 95%; ponto = valor previsto.</p><svg class="chart" id="t8bars" viewBox="0 0 520 330" role="img" aria-label="Intervalos de previsão da mola indicada e da entregue"></svg></div>
+  </div>
+ </div>
+ <div class="card-box accent-box rv mt-card">
+  <span class="chip">Por que a mola entregue não é a indicada pelo modelo</span>
+  <p>A busca agrupa a distância até 10% em faixas de 0,5 ponto percentual, e muitas geometrias caem na mesma faixa da menor dutilidade possível, já que ela depende quase só da esbeltez; dentro da faixa, o programa desempata pela maior força na falha por grama de massa. A mola entregue está nessa mesma faixa: tem a mesma rigidez, a mesma dutilidade prevista (<span data-v="AentPrev"></span> contra <span data-v="AindPrev"></span>) e praticamente a mesma força na falha (<span data-v="FentPrev"></span> contra <span data-v="FindPrev"></span> kgf), mas pesa <span data-v="mEnt"></span> g contra <span data-v="mInd"></span> g, ou seja, a mola indicada pelo modelo é cerca de <span data-v="maisLeve"></span> mais leve.</p>
+  <p>Na hora de produzir, escolhemos a de h = <span data-v="enth"></span> mm porque ela muda praticamente só a altura de uma mola ensaiada, a 101, e o efeito da altura foi confirmado nos pares 107 × 101 e 42 × 37, enquanto a de h = <span data-v="indh"></span> mm usa uma espessura de fio que nenhuma mola ensaiada tem (todas têm <span data-v="hsEnsaiados"></span> mm). Foi uma escolha pela segurança da previsão: a mola entregue parte de um resultado medido, enquanto a indicada dependeria só do modelo, numa espessura sem nenhum ensaio. Com os ensaios feitos depois, vimos que essa segurança extra não era necessária e que a mola indicada, mais leve, provavelmente seria a melhor opção (ver Conclusões). O programa mostra as duas lado a lado, com a diferença de massa.</p>
+ </div>
+ <div class="cols wide">
+  <div class="card-box rv">
+   <span class="chip">Calculadora passo a passo</span>
+   <h3>Como o modelo chega à previsão</h3>
+   <div class="row"><label class="note" for="calcPick">Mola</label><select id="calcPick"></select></div>
+   <p class="note" id="calcDims"></p>
+   <svg class="chart" id="calcK" viewBox="0 0 420 210" role="img" aria-label="Soma dos termos de ln K"></svg>
+   <p id="calcKtxt"></p>
+   <svg class="chart" id="calcA" viewBox="0 0 420 150" role="img" aria-label="Soma dos termos de ln A"></svg>
+   <p id="calcAtxt"></p>
+  </div>
+  <div class="stack rv alt">
+   <div class="card-box">
+    <span class="chip">Fórmula para gerar a mola</span>
+    <p>Para projetar uma mola com uma rigidez escolhida, isolamos a altura t na fórmula da rigidez:</p>
+    <p class="eq" id="tIsolado"></p>
+    <p id="tCalc"></p>
+    <p class="note">O programa faz isso para todas as combinações permitidas de h, n e Ltot, ordena pela dutilidade mais próxima de 10% e desempata pela força por grama.</p>
+   </div>
+  </div>
+ </div>
+ <div class="cols wide">
+  <div class="card-box rv">
+   <span class="chip">Ensaio da mola entregue</span>
+   <h3>Carga × alongamento</h3>
+   <p class="note">Rigidez pela média de carga ÷ alongamento (linha cheia) e pela reta que passa pela origem (tracejada).</p>
+   <svg class="chart" id="entChart" viewBox="0 0 520 330" role="img" aria-label="Curva carga por alongamento da mola entregue"></svg>
+   <button class="btn btn-primary" id="verEntregue">Ver o ensaio na bancada</button>
+   <h3 class="mt">Tabela 9: ensaio de tração da mola entregue</h3>
+   <div class="scroll"><table class="mtab" id="t9"></table></div>
+  </div>
+  <div class="card-box rv alt">
+   <p>A mola entregue foi impressa e ensaiada à tração da mesma forma que as outras (Tabela 9). Medida, ficou com h = <span data-v="emh"></span> mm, t = <span data-v="emt"></span> mm, n = <span data-v="emn"></span>, L = <span data-v="emL"></span> mm, Ltot = <span data-v="emLtot"></span> mm, C = <span data-v="emC"></span> mm e massa de <span data-v="emm"></span> g. A espessura medida ficou <span data-v="emdh"></span> mm acima da de projeto, a mesma diferença que encontramos nas nossas molas da etapa 1, e a rigidez bateu com a prevista usando a espessura de projeto, o que reforça a escolha de usar o h nominal no modelo.</p>
+   <p>A rigidez, pela média de carga ÷ alongamento nos cinco pontos, deu <b><span data-v="KentMed"></span> kgf/mm</b>: <span data-v="difKentAbs"></span> abaixo do previsto e <span data-v="difKalvoAbs"></span> abaixo do alvo de <span data-v="Kalvo"></span> kgf/mm, dentro do erro médio de validação do modelo (<span data-v="erroK"></span>). Pela reta que passa pela origem, a outra forma de calcular a rigidez usada na etapa 1, ela daria <span data-v="Kreta"></span> kgf/mm, <span data-v="difRetaPrev"></span> acima do previsto. A diferença entre as duas formas (<span data-v="difMediaReta"></span>) é maior que em qualquer mola do ajuste (no máximo <span data-v="maxDifMediaReta"></span>), porque o último ponto é mais rígido, mas as duas ficam dentro do intervalo de previsão.</p>
+   <p>A mola plastificou em <span data-v="FentMed"></span> kgf, com <span data-v="dlEnt"></span> mm de alongamento. O ensaio seguiu até <span data-v="ultimaCarga"></span> kgf, a última carga aplicada, mas sem alongamento registrado nessa carga, então o ponto de plastificação é o último usado na rigidez e na dutilidade. A dutilidade deu <span data-v="dlEnt"></span> ÷ <span data-v="emC"></span> = <b><span data-v="AentMed"></span></b> (um limite inferior, porque foi medida na plastificação; ver Limitações), abaixo dos <span data-v="AentPrev"></span> previstos, mas dentro do intervalo de previsão e da faixa de 20% a 24% esperada pelas molas 107 e 101. A força na plastificação e a massa também ficaram dentro dos intervalos (Tabela 10).</p>
+   <p>Em relação ao que o professor pediu, a rigidez ficou <span data-v="difKalvoAbs"></span> abaixo de <span data-v="Kalvo"></span> kgf/mm e a dutilidade ficou em <span data-v="AentMed"></span> contra os <span data-v="Aalvo"></span> pedidos. Como mostrado no início desta seção, 10% não é alcançável com as dimensões do projeto, e a mola entregue chegou perto do mínimo possível (cerca de <span data-v="minAlim0"></span> nos limites do projeto e <span data-v="minAfaixa0"></span> na faixa ensaiada).</p>
+  </div>
+ </div>
+ <div class="card-box scroll rv d1 mt-card">
+  <h3>Tabela 10: mola entregue, alvo do professor, previsto e medido (intervalo de previsão de 95%)</h3>
+  <table class="mtab" id="t10"></table>
+  <p>Com a altura e a largura medidas, <span data-v="impT"></span> mm e <span data-v="impLtot"></span> mm, no lugar dos <span data-v="entT"></span> mm e <span data-v="entLtot"></span> mm de projeto, a rigidez prevista sobe para <span data-v="impK"></span> kgf/mm e a diferença passa a <span data-v="impDif"></span>, ainda dentro do intervalo (<span data-v="impMin"></span> a <span data-v="impMax"></span>). Uma mola só não valida o modelo inteiro, mas é a primeira mola projetada por ele e ensaiada, e todas as medidas caíram dentro do previsto.</p>
  </div>
 </div></section>
 

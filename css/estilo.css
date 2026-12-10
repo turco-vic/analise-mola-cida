@@ -319,3 +319,7 @@ h3.sub{margin:40px 0 14px;font-size:20px;font-weight:800}
   .flow .fx:last-child::after,.flow .fx:last-child::before{display:none}
   .vals{grid-template-columns:minmax(0,1fr)}
 }
+
+/* 4.6 */
+.cols.t8{margin-top:10px;align-items:start}
+#verEntregue{margin-top:12px}

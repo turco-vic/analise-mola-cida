@@ -282,26 +282,32 @@ function relChart(id,yOf,k,yLab,excluir){
 
 /* ===== 04 bancada ===== */
 const rig=new Viewer($('rigStage'));let cur=null,anim=null;
-$('pick').innerHTML=M.map(m=>`<option value="${m.id}">Mola ${m.id} (${m.rotulo})</option>`).join('');
-$('pick').onchange=()=>select(byId[$('pick').value]);
+/* além das 23 molas do ajuste, a bancada mostra a mola entregue, ensaiada depois (para na plastificação) */
+const ENTREGUE=(()=>{const d=E.entregue,md=d.medidas,g={ID:'entregue',h_medido:md.h,t:md.t,L:md.L,n:md.n,Ltot:md.Ltot,C:md.C};
+  return{id:'entregue',titulo:'Mola entregue',lab:'entregue',rotulo:'nosso grupo',origem:'grupo',K:d.medido.K,C:md.C,m:md.m,Ff:d.medido.forca,duct:d.medido.A*100,
+    pts:d.pts,dLf:d.pts[d.pts.length-1][1],ult:d.ultima_carga_sem_alongamento,flag:'Plastificou',fl:'Força na plastificação',geo:geo(g)}})();
+const BANC=[...M,ENTREGUE],BANC_BY=Object.fromEntries(BANC.map(m=>[m.id,m]));
+$('pick').innerHTML=`<optgroup label="Molas do ajuste">`+M.map(m=>`<option value="${m.id}">Mola ${m.id} (${m.rotulo})</option>`).join('')+`</optgroup><optgroup label="Ensaiada depois do ajuste"><option value="entregue">Mola entregue (nosso grupo)</option></optgroup>`;
+$('pick').onchange=()=>select(BANC_BY[$('pick').value]);
 function curveSVG(m,F){
-  const W=420,H=240,pl=42,pr=14,pt=14,pb=34,xmax=Math.max(...M.map(q=>q.dLf),m.dLf)*1.05,ymax=Math.max(m.Ff*1.15,.6);
+  const W=420,H=240,pl=42,pr=14,pt=14,pb=34,xmax=Math.max(...M.map(q=>q.dLf),m.dLf)*1.05,ymax=Math.max(m.Ff*1.15,.6,(m.ult||0)*1.1);
   const X=v=>pl+v/xmax*(W-pl-pr),Y=v=>H-pb-Math.min(v,ymax)/ymax*(H-pt-pb);let s='';
   for(let i=0;i<=4;i++){const v=ymax*i/4;s+=`<line class="gr" x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end">${fmt(v,1)}</text>`}
   for(let i=0;i<=4;i++){const v=xmax*i/4;s+=`<text x="${X(v)}" y="${H-pb+16}" text-anchor="middle">${fmt(v,0)}</text>`}
   const lab=[];M.forEach(q=>{if(q===m)return;s+=`<polyline class="faint" points="${[[0,0],...q.pts].map(([f,d])=>`${X(d)},${Y(f)}`).join(' ')}"/>`;const e=q.pts[q.pts.length-1];if(e[0]<=ymax)lab.push({x:X(e[1]),y:Y(e[0]),t:String(q.id)})});
   placeLabels(lab,W).forEach(l=>s+=`<text x="${l.lx}" y="${l.ly}" text-anchor="${l.anchor}" style="font-size:9px;opacity:.6">${l.t}</text>`);
+  if(m.ult)s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(m.ult)}" y2="${Y(m.ult)}" stroke="var(--ink-2)" stroke-dasharray="3 4"/><text x="${W-pr}" y="${Y(m.ult)-5}" text-anchor="end" style="fill:var(--ink-2)">${fmt(m.ult,1)} kgf: última carga, sem alongamento registrado</text>`;
   const xe=Math.min(m.dLf*1.06,xmax);s+=`<line class="fit" x1="${X(0)}" y1="${Y(0)}" x2="${X(xe)}" y2="${Y(m.K*xe)}"/>`;
   s+=`<polyline class="cur" points="${[[0,0],...m.pts].map(([f,d])=>`${X(d)},${Y(f)}`).join(' ')}"/>`;
   m.pts.forEach(([f,d])=>s+=`<circle class="pt" cx="${X(d)}" cy="${Y(f)}" r="3"><title>${fmt(f,3)} kgf, ${fmt(d,2)} mm</title></circle>`);
-  const e=m.pts[m.pts.length-1];s+=`<text class="idl" x="${X(e[1])+6}" y="${Y(e[0])-6}" style="fill:var(--red)">${m.id}</text>`;
+  const e=m.pts[m.pts.length-1];s+=`<text class="idl" x="${X(e[1])+6}" y="${Y(e[0])-6}" style="fill:var(--red)">${m.lab||m.id}${m.ult?' (plastificação)':''}</text>`;
   s+=`<circle class="live" cx="${X(dlAt(m,F))}" cy="${Y(F)}" r="5.5"/>`;
   s+=`<line class="ax" x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}"/><line class="ax" x1="${pl}" x2="${pl}" y1="${pt}" y2="${H-pb}"/><text x="${W-pr}" y="${H-4}" text-anchor="end">alongamento (mm)</text><text x="${pl}" y="${pt-3}">carga (kgf)</text>`;
   $('curve').innerHTML=s}
 function setLoad(F){const m=cur,dl=dlAt(m,F),fr=F/m.Ff;$('loadV').textContent=fmt(F,3)+' kgf';$('rDL').textContent=fmt(dl,1);$('rDu').textContent=fmt(dl/m.dLf*m.duct,1);
-  rig.tint(fr);rig.show(m.geo,dl,null);curveSVG(m,F);$('rigFlag').textContent=SEM_QUEBRA.has(m.id)?'Plastificou sem quebrar':'Falha';$('rigFlag').classList.toggle('on',fr>=.999)}
+  rig.tint(fr);rig.show(m.geo,dl,null);curveSVG(m,F);$('rigFlag').textContent=m.flag||(SEM_QUEBRA.has(m.id)?'Plastificou sem quebrar':'Falha');$('rigFlag').classList.toggle('on',fr>=.999)}
 function select(m){cur=m;stopAnim();$('pick').value=m.id;
-  $('rigTitle').textContent='Mola '+m.id;
+  $('rigTitle').textContent=m.titulo||'Mola '+m.id;$('rFl').textContent=m.fl||'Força na falha';
   $('rigSub').innerHTML=`<span class="tag ${ORIG(m)}">${m.rotulo}</span>`;
   $('rK').textContent=fmt(m.K,4);$('rC').textContent=fmt(m.C,2);$('rF').textContent=fmt(m.Ff,3);$('rM').textContent=fmt(m.m,1);
   const av=[];['A','forca','m','C'].forEach(s=>{const mot=(E.exclusoes[s]||{})[m.id];if(mot)av.push(mot)});
@@ -416,6 +422,7 @@ $('modT').innerHTML=`<thead><tr><th>Saída</th><th>Fórmula</th><th>R²</th><th>
 
 /* passo a passo de um modelo de potência: termos do ln somados um a um (usado também na seção 4.6) */
 const nb=v=>String(+(+v).toFixed(2)).replace('.',',');
+const nb1=v=>Math.abs(v*10-Math.round(v*10))<1e-9?fmt(v,1):nb(v);   // 3 → 3,0; 9,94 → 9,94
 function termos(md,mola){return[{lab:'ln α',val:md.ln_alfa},...Object.entries(md.expoentes).map(([k,e])=>{const x=k==='esbeltez'?mola.Ltot/mola.h:mola[k];
   return{lab:`${fmt(e,3).replace('-','−')}·ln ${k==='esbeltez'?'(Ltot/h)':k}`,val:e*Math.log(x)}})]}
 const somaTxt=ts=>ts.map((t,i)=>i?`${t.val<0?'−':'+'} ${fmt(Math.abs(t.val),3)}`:nm(t.val,3)).join(' ');
@@ -487,13 +494,115 @@ $('pares').innerHTML=pairSVG([[101,107,'t'],[37,42,'t']]);
     ...T.map(t=>({x:t.K_real,y:t.K_previsto,cls:'d-outros',r:6,lab:`${t.ID}: ${sgnPct(t.K_erro,0)}`,tit:`Mola ${t.ID} (${t.origem}): real ${fmt(t.K_real,4)}, previsto ${fmt(t.K_previsto,4)}`}))],
     {lo:.006,hi:.25,ticks:[.01,.02,.05,.1,.2],tf:tK,xl:'K real (kgf/mm)',yl:`K previsto pelo modelo das ${m17.molas} molas`});}
 
-/* ===== 08 mola com K = 0,075 kgf/mm (a seção completa vem na etapa 5) ===== */
-{const ind=E.busca.primeira,ent=E.escolhida,par=(v,a,b,f)=>`${f(v)} (${f(a)} a ${f(b)})`,k3=v=>fmt(v,3),pc=v=>pct(v,0),g1=v=>fmt(v,1);
-  const L=[['h','h (mm)',1],['t','t (mm)',2],['n','n',0],['L','L (mm)',1],['Ltot','Ltot (mm)',2]];
-  const P=[['K','Rigidez K prevista (kgf/mm)',k3],['A','Dutilidade A prevista',pc],['forca','Força na falha prevista (kgf)',g1],['m','Massa prevista (g)',g1]];
-  $('duasT').innerHTML=`<thead><tr><th>Medida</th><th>Indicada pelo modelo</th><th>Entregue</th></tr></thead><tbody>`+
-    L.map(([k,l,d])=>`<tr><td>${l}</td><td>${fmt(ind[k],d)}</td><td>${fmt(ent[k],d)}</td></tr>`).join('')+
-    P.map(([k,l,f])=>`<tr><td>${l}</td><td>${par(ind[k+'_previsto'],ind[k+'_min'],ind[k+'_max'],f)}</td><td>${par(ent[k+'_previsto'],ent[k+'_min'],ent[k+'_max'],f)}</td></tr>`).join('')+'</tbody>';}
+/* ===== 4.6 mola com K = 0,075 kgf/mm ===== */
+const IND=E.busca.primeira,ENT=E.escolhida,ENS=E.entregue,LIM10=E.limite_10;
+/* previsão de qualquer saída por um modelo de potência (mesma conta do programa) */
+const prever=(md,g)=>md.alfa*Object.entries(md.expoentes).reduce((p,[k,e])=>p*Math.pow(k==='esbeltez'?g.Ltot/g.h:g[k],e),1);
+const intervalo=(o,k,f)=>`${f(o[k+'_previsto'])} (${f(o[k+'_min'])} a ${f(o[k+'_max'])})`;
+{const med=ENS.medido,imp=ENS.como_impressa,hs=[...new Set(M.map(m=>m.h))].sort((a,b)=>a-b).map(h=>fmt(h,1));
+  Object.assign(V,{
+    esb10:fmt(LIM10.esbeltez_para_10[IND.n],0),Lmin:fmt(E.limites.L[0],0),esbMinDes:fmt(LIM10.menor_esbeltez_desenho,0),hMax:fmt(E.limites.h[1],0),tMin:fmt(E.limites.t[0],1),
+    minAlim:'cerca de '+pct(LIM10.menor_A_limites.A,0),minAlim0:pct(LIM10.menor_A_limites.A,0),esbMinAlim:fmt(LIM10.menor_A_limites.esbeltez,0),
+    minAfaixa:'cerca de '+pct(LIM10.menor_A_faixa_ensaiada,0),minAfaixa0:pct(LIM10.menor_A_faixa_ensaiada,0),
+    indh:fmt(IND.h,1),indt:fmt(IND.t,2),indn:IND.n,indLtot:nb(IND.Ltot),enth:fmt(ENT.h,1),entT:fmt(ENT.t,1),entLtot:nb(ENT.Ltot),
+    t101:fmt(byId[101].t,2),Ltot101:nb(byId[101].Ltot),dlInd:fmt(IND.A*IND.C,0),FInd:fmt(IND.forca,1),
+    AentPrev:pct(ENT.A_previsto),AindPrev:pct(IND.A),FentPrev:fmt(ENT.forca_previsto,2),FindPrev:fmt(IND.forca,2),maisLeve:pct(1-IND.m/ENT.m_previsto,0),
+    hsEnsaiados:lista(hs.map(String)).replace(/ e (?=[^e]*$)/,' ou '),
+    emh:fmt(ENS.medidas.h,2),emt:fmt(ENS.medidas.t,2),emn:ENS.medidas.n,emL:fmt(ENS.medidas.L,2),emLtot:nb(ENS.medidas.Ltot),emC:fmt(ENS.medidas.C,2),emm:fmt(ENS.medidas.m,1),
+    emdh:fmt(ENS.medidas.h-ENT.h,2),difKalvoAbs:pct(Math.abs(dif(med.K,E.alvo.K))),Kreta:fmt(ENS.K_reta_origem,3),
+    difRetaPrev:pct(dif(ENS.K_reta_origem,ENT.K_previsto)),difMediaReta:pct(dif(ENS.K_reta_origem,med.K)),maxDifMediaReta:pct(E.maior_dif_media_reta.valor),
+    FentMed:fmt(med.forca,3),dlEnt:fmt(ENS.pts[ENS.pts.length-1][1],2),ultimaCarga:fmt(ENS.ultima_carga_sem_alongamento,1),
+    impT:fmt(imp.t,2),impLtot:nb(imp.Ltot),impK:fmt(imp.K_previsto,3),impDif:sgnPct(dif(med.K,imp.K_previsto)),impMin:fmt(imp.K_min,3),impMax:fmt(imp.K_max,3)});}
+
+/* dutilidade prevista × esbeltez: por que 10% não é alcançável */
+(function(){const W=560,H=360,pl=48,pr=16,pt=16,pb=40,x0=4,x1=30,y1=1,X=v=>pl+(v-x0)/(x1-x0)*(W-pl-pr),Y=v=>H-pb-v/y1*(H-pt-pb),md=MOD.A;
+  const Ae=(esb,n)=>md.alfa*Math.pow(esb,md.expoentes.esbeltez)*Math.pow(n,md.expoentes.n);let s='';
+  s+=`<rect x="${X(x0)}" y="${pt}" width="${X(LIM10.menor_esbeltez_desenho)-X(x0)}" height="${H-pt-pb}" fill="#eef1f6"/>`;
+  s+=`<text x="${X(x0)+8}" y="${pt+16}" style="fill:var(--ink-2)">fora do desenho</text><text x="${X(x0)+8}" y="${pt+30}" style="fill:var(--ink-2)">(esbeltez &lt; ${fmt(LIM10.menor_esbeltez_desenho,0)})</text>`;
+  for(let v=0;v<=1.001;v+=.2)s+=`<line class="gr" x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end">${fmt(v*100,0)}%</text>`;
+  [5,10,15,20,25,30].forEach(v=>s+=`<text x="${X(v)}" y="${H-pb+16}" text-anchor="middle">${v}</text>`);
+  s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(E.alvo.A)}" y2="${Y(E.alvo.A)}" stroke="var(--red)" stroke-width="2" stroke-dasharray="7 5"/><text x="${W-pr}" y="${Y(E.alvo.A)-7}" text-anchor="end" style="fill:var(--ink);font-weight:800">alvo ${pct(E.alvo.A,0)}</text>`;
+  [3,4,5].forEach((n,i)=>{const pts=[];for(let e=x0;e<=x1;e+=.25)pts.push(`${X(e)},${Y(Math.min(Ae(e,n),y1))}`);
+    s+=`<polyline class="a-line" style="--i:${i}" points="${pts.join(' ')}" fill="none" stroke="${['#93a9f5','#2f5bea','#1b3a9e'][i]}" stroke-width="2.2"/><text x="${X(x1)-4}" y="${Y(Math.min(Ae(x1,n),y1))+(i===2?-8:14)}" text-anchor="end" style="fill:var(--ink-2);font-weight:700">n = ${n}</text>`});
+  const e10=LIM10.esbeltez_para_10[IND.n];
+  s+=`<line x1="${X(e10)}" x2="${X(e10)}" y1="${Y(E.alvo.A)}" y2="${H-pb}" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${X(e10)}" cy="${Y(E.alvo.A)}" r="5" fill="var(--red)"/><text x="${X(e10)+8}" y="${Y(E.alvo.A)+20}" style="fill:var(--ink);font-weight:700">10% pediria ≈ ${fmt(e10,0)}</text>`;
+  MOD.A.residuos_final.forEach((r,i)=>{const m=byId[r.ID];s+=`<circle class="a-dot d-${ORIG(m)}" style="--i:${i}" cx="${X(m.esb)}" cy="${Y(m.A)}" r="4" fill-opacity=".75"><title>Mola ${m.id}: esbeltez ${fmt(m.esb,1)}, A ${pct(m.A)}</title></circle>`});
+  const mn=LIM10.menor_A_limites;
+  s+=`<circle cx="${X(mn.esbeltez)}" cy="${Y(mn.A)}" r="6" fill="#fff" stroke="var(--red)" stroke-width="2.5"/><text x="${X(mn.esbeltez)+9}" y="${Y(mn.A)+18}" style="fill:var(--ink);font-weight:800">menor nos limites: ${pct(mn.A)}</text>`;
+  s+=`<line class="ax" x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}"/><text x="${(pl+W-pr)/2}" y="${H-6}" text-anchor="middle" style="fill:var(--ink-2)">esbeltez Ltot/h</text><text x="${pl}" y="${pt-4}" style="fill:var(--ink-2)">dutilidade A</text>`;
+  $('esbChart').innerHTML=s})();
+
+/* dispersão das geometrias aprovadas: massa × dutilidade */
+(function(){const W=560,H=360,pl=48,pr=16,pt=16,pb=40,ap=E.busca.aprovadas,xs=ap.map(a=>a.m),x0=0,x1=Math.ceil(Math.max(...xs,ENT.m_previsto)/5)*5,y1=Math.ceil(Math.max(...ap.map(a=>a.A))*10)/10,
+  X=v=>pl+(v-x0)/(x1-x0)*(W-pl-pr),Y=v=>H-pb-v/y1*(H-pt-pb);let s='';
+  for(let v=0;v<=y1+1e-9;v+=.1)s+=`<line class="gr" x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end">${fmt(v*100,0)}%</text>`;
+  for(let v=0;v<=x1;v+=5)s+=`<text x="${X(v)}" y="${H-pb+16}" text-anchor="middle">${v}</text>`;
+  s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(E.alvo.A)}" y2="${Y(E.alvo.A)}" stroke="var(--red)" stroke-width="2" stroke-dasharray="7 5"/><text x="${W-pr}" y="${Y(E.alvo.A)-7}" text-anchor="end" style="fill:var(--ink);font-weight:800">alvo ${pct(E.alvo.A,0)}</text>`;
+  s+=`<g class="a-fade">`+ap.map(a=>`<circle cx="${X(a.m).toFixed(1)}" cy="${Y(a.A).toFixed(1)}" r="2.2" fill="#8a97ab" fill-opacity=".45"/>`).join('')+'</g>';
+  [[IND.m,IND.A,'indicada pelo modelo','var(--blue)',1],[ENT.m_previsto,ENT.A_previsto,'entregue','var(--red)',-1]].forEach(([m,A,t,c,v],i)=>
+    s+=`<g class="a-fade" style="--i:${i+2}"><circle cx="${X(m)}" cy="${Y(A)}" r="7" fill="${c}" stroke="#fff" stroke-width="2"><title>${t}: ${fmt(m,1)} g, ${pct(A)}</title></circle><line x1="${X(m)}" x2="${X(m)+24}" y1="${Y(A)}" y2="${Y(A)+v*(i?60:34)}" stroke="${c}"/><text x="${X(m)+28}" y="${Y(A)+v*(i?60:34)+(v>0?12:-4)}" text-anchor="start" style="fill:var(--ink);font-weight:800;font-size:12px">${t} (${fmt(m,1)} g; ${pct(A)})</text></g>`);
+  s+=`<line class="ax" x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}"/><text x="${(pl+W-pr)/2}" y="${H-6}" text-anchor="middle" style="fill:var(--ink-2)">massa prevista (g)</text><text x="${pl}" y="${pt-4}" style="fill:var(--ink-2)">dutilidade prevista</text>`;
+  $('buscaChart').innerHTML=s})();
+
+/* Tabela 8 e barras de intervalo lado a lado */
+{const L=[['h','h',v=>fmt(v,1)+' mm',v=>fmt(v,1)+' mm'],['t','t',v=>fmt(v,2)+' mm',v=>fmt(v,1)+' mm'],['n','n',v=>v,v=>v],['L','L',v=>fmt(v,1)+' mm',v=>fmt(v,1)+' mm'],['Ltot','Ltot',v=>nb(v)+' mm',v=>nb(v)+' mm']];
+  const C=o=>'≈ '+fmt(o.C_previsto,0)+' mm',k3=v=>fmt(v,3),p0=v=>pct(v,0),f1=v=>fmt(v,1);
+  const P=[['K','Rigidez K prevista',o=>`${k3(o.K_previsto)} kgf/mm (${k3(o.K_min)} a ${k3(o.K_max)})`],['A','Dutilidade A prevista',o=>`${p0(o.A_previsto)} (${p0(o.A_min)} a ${p0(o.A_max)})`],
+    ['forca','Força na falha prevista',o=>`${f1(o.forca_previsto)} kgf (${f1(o.forca_min)} a ${f1(o.forca_max)})`],['m','Massa prevista',o=>`${f1(o.m_previsto)} g (${f1(o.m_min)} a ${f1(o.m_max)})`]];
+  $('t8').innerHTML=`<thead><tr><th>Medida</th><th>Indicada pelo modelo</th><th>Entregue</th></tr></thead><tbody>`+
+    L.map(([k,l,fi,fe])=>`<tr><td>${l}</td><td>${fi(IND[k])}</td><td>${fe(ENT[k])}</td></tr>`).join('')+`<tr><td>C</td><td>${C(IND)}</td><td>${C(ENT)}</td></tr>`+
+    P.map(([k,l,f])=>`<tr><td>${l}</td><td>${f(IND)}</td><td>${f(ENT)}</td></tr>`).join('')+'</tbody>';
+  /* quatro painéis; em cada um, indicada (azul) e entregue (escuro) com o intervalo */
+  const W=520,ph=78,pl=150,pr=70;let s='';
+  [['K','Rigidez K (kgf/mm)',k3],['A','Dutilidade A',v=>pct(v,0)],['forca','Força na falha (kgf)',f1],['m','Massa (g)',f1]].forEach(([k,t,f],i)=>{
+    const lo=Math.min(IND[k+'_min'],ENT[k+'_min']),hi=Math.max(IND[k+'_max'],ENT[k+'_max']),pd=(hi-lo)*.08,X=v=>pl+(v-lo+pd)/(hi-lo+2*pd)*(W-pl-pr),y0=i*ph+4;
+    s+=`<text x="0" y="${y0+14}" style="font-size:12px;fill:var(--ink);font-weight:800">${t}</text>`;
+    [['indicada',IND,'var(--blue)'],['entregue',ENT,'var(--red)']].forEach(([n,o,c],j)=>{const y=y0+28+j*22;
+      s+=`<text x="${pl-10}" y="${y+4}" text-anchor="end" style="font-size:11.5px;fill:var(--ink-2)">${n}</text>
+        <g class="a-fade" style="--i:${i*2+j}"><line x1="${X(o[k+'_min'])}" x2="${X(o[k+'_max'])}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="6" stroke-opacity=".3" stroke-linecap="round"/>
+        <circle cx="${X(o[k+'_previsto'])}" cy="${y}" r="5.5" fill="${c}"/><text x="${X(o[k+'_max'])+8}" y="${y+4}" style="font-size:11px;fill:var(--ink);font-weight:700">${f(o[k+'_previsto'])}</text></g>`})});
+  $('t8bars').setAttribute('viewBox',`0 0 ${W} ${4*ph+6}`);$('t8bars').innerHTML=s;}
+
+/* calculadora passo a passo */
+const CALC=[['ind','Mola indicada pelo modelo',{...IND,K_previsto:IND.K,A_previsto:IND.A}],['ent','Mola entregue',{...ENT,medido:ENS.medido}],
+  ...E.pedidas.map((p,i)=>['p'+i,p.mola+' (proposta pelo professor)',p]),
+  ...[...M].sort((a,b)=>a.id-b.id).map(m=>['m'+m.id,`Mola ${m.id} (${m.rotulo})`,{...m,medido:{K:m.K,A:m.A}}])];
+$('calcPick').innerHTML=`<optgroup label="Molas novas">`+CALC.slice(0,4).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')+`</optgroup><optgroup label="Molas ensaiadas">`+CALC.slice(4).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')+'</optgroup>';
+function calc(k){const[,nome,g]=CALC.find(c=>c[0]===k),tK=termos(MOD.K,g),tA=termos(MOD.A,g),lk=cascata($('calcK'),tK,'K'),la=cascata($('calcA'),tA,'A'),Kp=Math.exp(lk),Ap=Math.exp(la),md=g.medido;
+  $('calcDims').textContent=`${nome}: h = ${nb1(g.h)} mm, t = ${nb1(g.t)} mm, n = ${g.n}, Ltot = ${nb1(g.Ltot)} mm, esbeltez Ltot/h = ${fmt(g.Ltot/g.h,2)}.`;
+  const ic=(s,f)=>g[s+'_min']!=null?` (intervalo de 95%: ${f(g[s+'_min'])} a ${f(g[s+'_max'])})`:'';
+  $('calcKtxt').innerHTML=`ln K = ${somaTxt(tK)} = ${nm(lk,3)}, logo <b>K = e<sup>${nm(lk,3)}</sup> = ${fmt(Kp,4)} kgf/mm</b>${ic('K',v=>fmt(v,4))}`+(md?`. Medido: ${fmt(md.K,4)} kgf/mm (${sgnPct(dif(md.K,Kp))}).`:'.');
+  $('calcAtxt').innerHTML=`ln A = ${somaTxt(tA)} = ${nm(la,3)}, logo <b>A = ${pct(Ap)}</b>${ic('A',v=>pct(v,0))}`+(md&&md.A!=null?`. Medido: ${pct(md.A,g.mola?2:1)} (${sgn((md.A-Ap)*100,1)} pontos).`:'.');
+  /* t isolado para K = 0,075 kgf/mm com o h, n e Ltot desta mola */
+  const e=MOD.K.expoentes,base=MOD.K.alfa*Math.pow(g.h,e.h)*Math.pow(g.n,e.n)*Math.pow(g.Ltot,e.Ltot),t=Math.pow(E.alvo.K/base,1/e.t);
+  $('tCalc').innerHTML=`Para h = ${nb1(g.h)} mm, n = ${g.n} e Ltot = ${nb1(g.Ltot)} mm , ela dá <b>t = ${fmt(t,2)} mm</b> para K = ${fmt(E.alvo.K,3)} kgf/mm`+(k==='ent'?`, arredondado para ${fmt(ENT.t,1)} mm.`:k==='ind'?'.':` (esta mola tem t = ${nb1(g.t)} mm).`)}
+$('tIsolado').innerHTML=`t = [ K<sub>alvo</sub> ÷ (${fmt(MOD.K.alfa,1)} · h<sup>${nm(MOD.K.expoentes.h,2)}</sup> · n<sup>${nm(MOD.K.expoentes.n,2)}</sup> · Ltot<sup>${nm(MOD.K.expoentes.Ltot,2)}</sup>) ]<sup>1/${fmt(MOD.K.expoentes.t,2)}</sup>`;
+$('calcPick').onchange=e=>calc(e.target.value);calc('ent');$('calcPick').value='ent';
+
+/* ensaio da mola entregue: pontos, média e reta pela origem */
+(function(){const W=520,H=330,pl=46,pr=16,pt=18,pb=40,pts=ENS.pts,ult=ENS.ultima_carga_sem_alongamento,x1=30,y1=4,X=v=>pl+v/x1*(W-pl-pr),Y=v=>H-pb-v/y1*(H-pt-pb),last=pts[pts.length-1];let s='';
+  for(let v=0;v<=y1;v++)s+=`<line class="gr" x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  for(let v=0;v<=x1;v+=5)s+=`<text x="${X(v)}" y="${H-pb+16}" text-anchor="middle">${v}</text>`;
+  s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(ult)}" y2="${Y(ult)}" stroke="var(--ink-2)" stroke-dasharray="3 4"/><text x="${pl+6}" y="${Y(ult)-6}" style="fill:var(--ink-2);font-weight:700">${fmt(ult,1)} kgf: última carga aplicada, sem alongamento registrado</text>`;
+  s+=`<line class="a-fade" x1="${X(0)}" y1="${Y(0)}" x2="${X(x1)}" y2="${Y(ENS.medido.K*x1)}" stroke="var(--blue)" stroke-width="2"/><line class="a-fade" x1="${X(0)}" y1="${Y(0)}" x2="${X(x1)}" y2="${Y(ENS.K_reta_origem*x1)}" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+  s+=`<text x="${X(17)}" y="${Y(ENS.medido.K*17)+20}" text-anchor="start" style="fill:var(--blue);font-weight:800">média: K = ${fmt(ENS.medido.K,4)}</text><text x="${X(14)}" y="${Y(ENS.K_reta_origem*14)-12}" text-anchor="end" style="fill:var(--ink);font-weight:800">reta pela origem: K = ${fmt(ENS.K_reta_origem,3)}</text>`;
+  s+=`<polyline class="cur" points="${[[0,0],...pts].map(([f,d])=>`${X(d)},${Y(f)}`).join(' ')}"/>`;
+  pts.forEach(([f,d],i)=>s+=`<circle class="a-dot pt" style="--i:${i}" cx="${X(d)}" cy="${Y(f)}" r="${i===pts.length-1?6.5:4}"${i===pts.length-1?' fill="var(--red)"':''}><title>${fmt(f,3)} kgf, ${fmt(d,2)} mm</title></circle>`);
+  s+=`<text x="${X(last[1])}" y="${Y(last[0])-16}" text-anchor="end" style="fill:var(--ink);font-weight:800">plastificação: ${fmt(last[0],3)} kgf, ${fmt(last[1],2)} mm</text>`;
+  s+=`<line class="ax" x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}"/><text x="${(pl+W-pr)/2}" y="${H-6}" text-anchor="middle" style="fill:var(--ink-2)">alongamento (mm)</text><text x="${pl}" y="${pt-5}" style="fill:var(--ink-2)">carga (kgf)</text>`;
+  $('entChart').innerHTML=s})();
+$('t9').innerHTML=`<thead><tr><th>Ponto</th><th>Carga (kgf)</th><th>Alongamento (mm)</th><th>Carga ÷ alongamento (kgf/mm)</th></tr></thead><tbody>`+
+  ENS.pts.map(([f,d],i)=>`<tr><td>${i+1}${i===ENS.pts.length-1?' (plastificação)':''}</td><td>${fmt(f,3)}</td><td>${fmt(d,2)}</td><td>${fmt(f/d,4)}</td></tr>`).join('')+
+  `<tr><td>${ENS.pts.length+1} (última carga aplicada)</td><td>${fmt(ENS.ultima_carga_sem_alongamento,3)}</td><td>-</td><td>-</td></tr><tr class="sel"><td>Rigidez K (média dos pontos 1 a ${ENS.pts.length})</td><td></td><td></td><td>${fmt(ENS.medido.K,4)}</td></tr></tbody>`;
+{const md=ENS.medido,k3=v=>fmt(v,3);
+  $('t10').innerHTML=`<thead><tr><th>Medida</th><th>Alvo do professor</th><th>Previsto</th><th>Medido</th><th>Diferença do previsto</th></tr></thead><tbody>`+[
+    ['Rigidez K (kgf/mm)',fmt(E.alvo.K,3),`${fmt(ENT.K_previsto,4)} (${k3(ENT.K_min)} a ${k3(ENT.K_max)})`,fmt(md.K,4),sgnPct(dif(md.K,ENT.K_previsto))],
+    ['Dutilidade A (na plastificação)',pct(E.alvo.A,0),`${pct(ENT.A_previsto)} (${pct(ENT.A_min,0)} a ${pct(ENT.A_max,0)})`,pct(md.A),sgn((md.A-ENT.A_previsto)*100,1)+' pontos'],
+    ['Força na plastificação (kgf)','-',intervalo(ENT,'forca',v=>fmt(v,2)),fmt(md.forca,3),sgnPct(dif(md.forca,ENT.forca_previsto))],
+    ['Massa (g)','-',intervalo(ENT,'m',v=>fmt(v,1)),fmt(md.m,1),sgnPct(dif(md.m,ENT.m_previsto))],
+    ['Comprimento C (mm)','-',intervalo(ENT,'C',v=>fmt(v,1)),fmt(md.C,1),sgnPct(dif(md.C,ENT.C_previsto))],
+  ].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')+'</tbody>';}
+$('verEntregue').onclick=()=>{select(ENTREGUE);go('ensaio')};
 
 /* ===== 4.3 (lista de exclusões por resíduo) e 4.8 limitações ===== */
 {const por={};Object.entries(MOD).forEach(([s,md])=>md.fora_por_residuo.forEach(id=>(por[id]=por[id]||[]).push(NOME_SAIDA[s])));
