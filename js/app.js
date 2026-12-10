@@ -2,9 +2,9 @@
    Todos os números vêm de js/dados.js (const ETAPA2), gerado do etapa2_modelo.py por ferramentas/exportar_dados.py. */
 
 const TEAM = [
+  {nome:'Bruno Henrique da Silva Pereira'},
   {nome:'Enzo Alves Turcovic'},
   {nome:'Henrique de Paula Valim Melo'},
-  {nome:'Bruno Henrique da Silva Pereira'},
   {nome:'Maicon Oliveira de Santana'},
   {nome:'Prof. Hugo Sakai Idagawa', papel:'Professor orientador', prof:true},
 ];
@@ -51,6 +51,31 @@ const ORIGENS=[['grupo','nosso grupo'],['professor','professor'],['outros','outr
 const pct=(v,d=1)=>fmt(v*100,d)+'%';
 const efeito10=e=>(Math.pow(1.1,e)-1)*100;   // efeito de +10% numa dimensão, pelo expoente do modelo
 const fmlModelo=(md)=>`${fmt(md.alfa,md.alfa<1?6:md.alfa<20?2:1)} · `+Object.entries(md.expoentes).map(([k,e])=>`${k==='esbeltez'?'(Ltot/h)':k}<sup>${Math.abs(e)<.005?fmt(0,2):(e<0?'−':'')+fmt(Math.abs(e),2)}</sup>`).join(' · ');
+const sgn=(v,d=1)=>(v<0?'−':'+')+fmt(Math.abs(v),d);                 // número com sinal (menos tipográfico)
+const sgnPct=(v,d=1)=>sgn(v*100,d)+'%';
+const dif=(a,b)=>a/b-1;
+const media=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const mediana=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
+/* média do desvio h medido − h nominal; arredonda a 3 casas antes de formatar: a soma em JS dá 0,20500000000000002
+   nos outros grupos, e o relatório (como o Python) traz 0,20 */
+const mediaDh=k=>Math.round(media(M.filter(m=>ORIG(m)===k).map(m=>m.dh))*1e3)/1e3;
+
+/* ===== valores usados nos textos (cada <span data-v="chave"> recebe V[chave]) ===== */
+const V={};
+{const n=k=>M.filter(m=>ORIG(m)===k).length,diagK=E.diagnostico.find(d=>d.saida==='K'),ind=E.busca.primeira,ent=E.escolhida,med=E.entregue.medido;
+  const prof=M.filter(m=>ORIG(m)==='professor'),queda=m=>{const r=m.pts.map(([f,x])=>f/x),u=r.pop();return 1-u/media(r)};
+  const porOrigem=[];E.molas.filter(m=>m.origem.startsWith('grupo ')).forEach(m=>{let g=porOrigem.find(x=>x[0]===m.origem);if(!g)porOrigem.push(g=[m.origem,[]]);g[1].push(m.ID)});
+  Object.assign(V,{
+   nMolas:M.length,nA:MOD.A.molas,nGrupo:n('grupo'),nProf:n('professor'),nOutros:n('outros'),n17:n('grupo')+n('professor'),
+   fK:fmlModelo(MOD.K),r2K:fmt(MOD.K.R2,3),erroK:pct(MOD.K.erro_validacao),fA:fmlModelo(MOD.A),r2A:fmt(MOD.A.R2,3),erroA:pct(MOD.A.erro_validacao),
+   erroK6:pct(diagK.erro_molas_de_terceiros),erroKloo17:pct(diagK.erro_deixando_uma_fora),
+   Kalvo:fmt(E.alvo.K,3),Aalvo:pct(E.alvo.A,0),Aind0:pct(ind.A,0),mEnt:fmt(ent.m_previsto,1),mInd:fmt(ind.m,1),
+   KentMed:fmt(med.K,4),difKentAbs:pct(Math.abs(dif(med.K,ent.K_previsto))),AentMed:pct(med.A),
+   difK1:sgnPct(dif(E.pedidas[0].medido.K,E.pedidas[0].K_previsto)),difK2:sgnPct(dif(E.pedidas[1].medido.K,E.pedidas[1].K_previsto)),
+   dhGrupo:fmt(mediaDh('grupo'),2),dhOutros:fmt(mediaDh('outros'),2),quedaProf:pct(Math.max(...prof.map(queda)),0),
+   listaOutros:porOrigem.map(([o,ids])=>`${ids.length>1?ids.slice(0,-1).join(', ')+' e '+ids[ids.length-1]:ids[0]} do ${o}`).join('; '),
+   C71:fmt(byId[71].C,1),kC:fmt(mediana(M.filter(m=>!C_SUSPEITO.has(m.id)).map(m=>m.C/(m.n*m.h))),1),kL:fmt(E.curvas_por_h,0),
+  });}
 
 /* ===== geometria 3D =====
    Braços retos de comprimento L ligados por curvas em U alternadas (semieixos a e b, ver geo()).
@@ -102,7 +127,7 @@ function dlAt(m,F){const p=[[0,0],...m.pts];for(let i=1;i<p.length;i++)if(F<=p[i
 
 /* ===== navegação de apresentação ===== */
 const SECS=[...document.querySelectorAll('section.sec')];
-SECS.forEach((s,i)=>s.dataset.from=i%2?'right':'left');
+SECS.forEach((s,i)=>{s.dataset.from=i%2?'right':'left';const nb=s.querySelector('.sh .num');if(nb)nb.textContent=String(i).padStart(2,'0')});
 $('dots').innerHTML=SECS.map((s,i)=>`<button data-i="${i}" aria-label="${s.dataset.title}"><span>${i?String(i).padStart(2,'0')+' ':''}${s.dataset.title}</span></button>`).join('');
 $('dots').querySelectorAll('button').forEach(b=>b.onclick=()=>SECS[b.dataset.i].scrollIntoView({behavior:REDUCE?'auto':'smooth'}));
 let curSec=0;
@@ -157,7 +182,7 @@ $('team').innerHTML=TEAM.map(p=>{const i=ini(p.nome);return`<div class="member${
 const GL=[
  {k:'h',n:'Espessura do fio',w:'Largura da fita vista de frente. Os modelos usam o h nominal (1,5, 2,0, 2,5 ou 3,0 mm).',e:`No modelo, +10% em h deixa a mola cerca de ${fmt(efeito10(MOD.K.expoentes.h),0)}% mais rígida.`},
  {k:'t',n:'Altura da mola',w:'Profundidade impressa (eixo Z), medida de lado.',e:'Muda a rigidez quase na mesma proporção: dobrar t quase dobra K.'},
- {k:'L',n:'Comprimento do braço',w:'Trecho reto de cada braço, sem contar a curva. As bases das pontas são quadrados de lado L.',e:'Braços mais longos deixam a mola mais macia e mais dúctil.'},
+ {k:'L',n:'Trecho reto',w:'Parte reta de cada braço, sem contar a curva. As bases das pontas são quadrados de lado L.',e:'Braços mais longos deixam a mola mais macia e mais dúctil.'},
  {k:'n',n:'Número de espiras',w:'Cada espira é uma onda completa, com duas curvas.',e:'Cada espira a mais funciona como uma mola em série: a rigidez cai.'},
  {k:'Ltot',n:'Largura total',w:'Largura da região ondulada, de uma curva até a curva oposta, por fora.',e:`No modelo, +10% em Ltot deixa a mola cerca de ${fmt(-efeito10(MOD.K.expoentes.Ltot),0)}% menos rígida.`},
  {k:'C',n:'Comprimento da mola',w:'Comprimento só da parte ondulada, sem as bases.',e:'É a referência da dutilidade.'},
@@ -213,9 +238,7 @@ document.querySelectorAll('.gi,.dimg').forEach(el=>{const k=el.dataset.k;el.addE
   L.forEach((m,i)=>{const x=pl+i*bw+bw*.18,w=bw*.64,y0=Y(0),y1=Y(m.dh);
     s+=`<rect class="a-col d-${ORIG(m)}" style="--i:${i}" x="${x}" y="${Math.min(y0,y1)}" width="${w}" height="${Math.max(1,Math.abs(y1-y0))}" rx="2"><title>Mola ${m.id}: h ${fmt(m.h_medido,2)} medido, ${fmt(m.h,1)} nominal</title></rect>`;
     s+=`<text class="idl" x="${x+w/2}" y="${H-pb+14}" text-anchor="middle">${m.id}</text>`});
-  // arredonda a 3 casas antes de formatar: a soma em JS dá 0,20500000000000002 nos outros grupos (0,20 no relatório, como no Python)
-  const media=k=>{const a=M.filter(m=>ORIG(m)===k);return Math.round(a.reduce((t,m)=>t+m.dh,0)/a.length*1e3)/1e3},sg=v=>(v<0?'−':'+')+fmt(Math.abs(v),2);
-  s+=`<text x="${pl}" y="${H-4}">média: professor ${sg(media('professor'))} mm, nosso grupo ${sg(media('grupo'))} mm, outros grupos ${sg(media('outros'))} mm</text>`;
+  s+=`<text x="${pl}" y="${H-4}">média: professor ${sgn(mediaDh('professor'),2)} mm, nosso grupo ${sgn(mediaDh('grupo'),2)} mm, outros grupos ${sgn(mediaDh('outros'),2)} mm</text>`;
   $('hdiff').innerHTML=s;
 })();
 const COLS=[['id','ID',0],['rotulo','Origem',-1],['h','h nom.',1],['h_medido','h med.',2],['t','t',2],['L','L',2],['n','n',0],['Ltot','Ltot',2],['C','C',2],['m','m (g)',1],['K','K (kgf/mm)',4],['duct','A (%)',1]];
@@ -226,6 +249,33 @@ function dataTable(){const rows=[...M].sort((a,b)=>((a[sortK]??-1)>(b[sortK]??-1
   $('dataT').querySelectorAll('th button').forEach(b=>b.onclick=()=>{if(sortK===b.dataset.k)sortDir*=-1;else{sortK=b.dataset.k;sortDir=-1}dataTable()});
   $('dataT').querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>{select(byId[tr.dataset.id]);go('ensaio')})}
 dataTable();
+/* filtro das miniaturas por origem */
+seg($('thumbFilt'),[['todas','Todas'],['grupo','Nosso grupo'],['professor','Professor'],['grupo 1','Grupo 1'],['grupo 2','Grupo 2'],['grupo 3','Grupo 3']],k=>{
+  document.querySelectorAll('.thumb').forEach(b=>{b.hidden=k!=='todas'&&byId[b.dataset.id].origem!==k})},'todas');
+/* limites do projeto (objetivo 2) */
+{const Lm=E.limites,f=(k,d)=>`${fmt(Lm[k][0],d)} a ${fmt(Lm[k][1],d)}`;
+  $('lims').innerHTML=[`<b>h</b> de ${f('h',1)} mm`,`<b>t</b> de ${f('t',1)} mm`,
+    ...(Lm.L[0]===Lm.Ltot[0]&&Lm.L[1]===Lm.Ltot[1]?[`<b>L</b> e <b>Ltot</b> de ${f('L',0)} mm`]:[`<b>L</b> de ${f('L',0)} mm`,`<b>Ltot</b> de ${f('Ltot',0)} mm`]),
+    `<b>C</b> de ${f('C',0)} mm`,`<b>n</b> de ${f('n',0)} espiras`].map(t=>`<li>${t}</li>`).join('')}
+/* as duas relações usadas para deduzir a espessura nominal */
+function relChart(id,yOf,k,yLab,excluir){
+  const W=280,H=240,pl=40,pr=10,pt=14,pb=34,pts=M.map(m=>({m,y:yOf(m),fora:excluir(m)})),ys=pts.map(p=>p.y),y1=Math.max(...ys)*1.08;
+  const X=v=>pl+(v-1.35)/(3.15-1.35)*(W-pl-pr),Y=v=>H-pb-v/y1*(H-pt-pb),off={grupo:-.045,professor:0,outros:.045};let s='';
+  for(let i=0;i<=4;i++){const v=y1*i/4;s+=`<line class="gr" x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl-5}" y="${Y(v)+4}" text-anchor="end">${fmt(v,0)}</text>`}
+  [1.5,2,2.5,3].forEach(v=>s+=`<text x="${X(v)}" y="${H-pb+15}" text-anchor="middle">${fmt(v,1)}</text>`);
+  s+=`<line class="fit a-line" pathLength="1" x1="${X(1.4)}" y1="${Y(k*1.4)}" x2="${X(3.1)}" y2="${Y(k*3.1)}"/>`;
+  pts.forEach((p,i)=>s+=`<circle class="a-dot ${p.fora?'oco':'d-'+ORIG(p.m)}" style="--i:${i}" cx="${X(p.m.h+off[ORIG(p.m)])}" cy="${Y(p.y)}" r="4"><title>Mola ${p.m.id}: ${fmt(p.y,1)}${p.fora?' (C errado, fora da relação)':''}</title></circle>`);
+  s+=`<line class="ax" x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}"/><text x="${W-pr}" y="${H-4}" text-anchor="end">h nominal (mm)</text><text x="${pl}" y="${pt-4}">${yLab}</text>`;
+  $(id).innerHTML=s}
+{const kC=mediana(M.filter(m=>!C_SUSPEITO.has(m.id)).map(m=>m.C/(m.n*m.h)));
+  relChart('relC',m=>m.C/m.n,kC,'C ÷ n (mm)',m=>C_SUSPEITO.has(m.id));
+  relChart('relL',m=>m.Ltot-m.L,E.curvas_por_h,'Ltot − L (mm)',()=>false);
+  $('relNote').textContent=`Linhas: C ÷ n = ${fmt(kC,2)}·h (mediana, sem as molas 71 e 36, de C errado, em branco) e Ltot − L = ${fmt(E.curvas_por_h,2)}·h (no programa, a mediana das molas ensaiadas). Azul: nosso grupo; cinza: professor; azul-claro: outros grupos.`}
+/* Anexo C: pontos de todos os ensaios */
+{const np=Math.max(...E.molas.map(m=>m.pts.length)),carga=v=>String(v).replace('.',',');
+  $('anexoC').innerHTML=`<thead><tr><th>ID</th>${Array.from({length:np},(_,i)=>`<th>Ponto ${i+1}</th>`).join('')}</tr></thead><tbody class="click">`+
+   E.molas.map(m=>`<tr data-id="${m.ID}"><td>${m.ID}</td>${Array.from({length:np},(_,i)=>`<td>${m.pts[i]?`${carga(m.pts[i][0])} ; ${fmt(m.pts[i][1],2)}`:''}</td>`).join('')}</tr>`).join('')+'</tbody>';
+  $('anexoC').querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>{select(byId[tr.dataset.id]);go('ensaio')})}
 
 /* ===== 04 bancada ===== */
 const rig=new Viewer($('rigStage'));let cur=null,anim=null;
@@ -380,3 +430,6 @@ $('concl').innerHTML=[
 const th=()=>[heroV,rig].forEach(v=>v.theme());
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',th);
 new MutationObserver(th).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ===== números nos textos: cada <span data-v> recebe o valor calculado do ETAPA2 ===== */
+document.querySelectorAll('[data-v]').forEach(el=>{const k=el.dataset.v;if(!(k in V)){console.error('Sem valor para data-v="'+k+'"');return}el.innerHTML=V[k]});
